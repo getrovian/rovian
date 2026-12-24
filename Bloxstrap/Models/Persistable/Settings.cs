@@ -27,6 +27,10 @@ namespace Bloxstrap.Models.Persistable
         // rovian launcher configuration
         public bool StartWithWindows { get; set; } = false;
         public bool ShowLaunchProgress { get; set; } = true;
+        public bool LowEndMode { get; set; } = false;
+        public string DiscordAppId { get; set; } = "";
+        public string StartPage { get; set; } = "home";
+        public bool AlwaysOnTop { get; set; } = false;
 
         // integration configuration
         public bool EnableActivityTracking { get; set; } = true;

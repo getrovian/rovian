@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -11,8 +12,16 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
     {
         private const string LOG_IDENT = "LibraryPage";
 
+        // Cards are added a batch at a time. The virtualizing panel unloads
+        // images of cards that are off screen, while the cards stay in the list.
         private readonly List<LibraryEntry> _entries = new();
+        private readonly List<LibraryEntry> _filtered = new();
+        private readonly ObservableCollection<ExperienceViewModel> _visibleItems = new();
+        private readonly ExperienceListWindow _window;
+        private readonly ScrollViewer? _scroller;
+
         private string _sort = "added";
+        private int _loadedVersion = -1;
         private bool _ready;
         private bool _refreshInProgress;
 
@@ -20,28 +29,41 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             InitializeComponent();
 
+            ItemsList.ItemsSource = _visibleItems;
+
+            ItemsList.ApplyTemplate();
+            _scroller = ItemsList.Template.FindName("PART_Scroller", ItemsList) as ScrollViewer;
+
+            if (_scroller is not null)
+                _scroller.ScrollChanged += ItemsScroller_ScrollChanged;
+
+            _window = new ExperienceListWindow(_visibleItems, _scroller, index => new ExperienceViewModel(_filtered[index]));
+
             _ready = true;
 
             App.Library.Changed += OnLibraryChanged;
         }
 
-        public async Task RefreshAsync()
+        public Task RefreshAsync()
         {
-            await ReloadAsync();
+            if (_loadedVersion != App.Library.Version)
+                Reload();
+
+            return Task.CompletedTask;
         }
 
         private void OnLibraryChanged()
         {
             if (!Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(new Action(() => _ = ReloadAsync()));
+                Dispatcher.BeginInvoke(new Action(Reload));
                 return;
             }
 
-            _ = ReloadAsync();
+            Reload();
         }
 
-        private async Task ReloadAsync()
+        private void Reload()
         {
             if (_refreshInProgress)
                 return;
@@ -50,13 +72,12 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             try
             {
+                _loadedVersion = App.Library.Version;
+
                 _entries.Clear();
                 _entries.AddRange(App.Library.Entries);
 
-                var viewModels = ApplyFilter();
-
-                if (viewModels.Count > 0)
-                    await ExperienceViewModel.EnrichImagesAsync(viewModels);
+                ApplyFilter();
             }
             catch (Exception ex)
             {
@@ -69,7 +90,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             }
         }
 
-        private List<ExperienceViewModel> ApplyFilter()
+        private void ApplyFilter()
         {
             string query = FilterBox.Text.Trim();
 
@@ -94,22 +115,38 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 _ => filtered.OrderByDescending(x => x.AddedAt)
             };
 
-            var viewModels = filtered.Select(x => new ExperienceViewModel(x)).ToList();
+            _filtered.Clear();
+            _filtered.AddRange(filtered);
 
             bool hasEntries = _entries.Count > 0;
 
             EmptyLibraryPanel.Visibility = !hasEntries ? Visibility.Visible : Visibility.Collapsed;
-            NoMatchesPanel.Visibility = hasEntries && viewModels.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            ItemsScroller.Visibility = viewModels.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoMatchesPanel.Visibility = hasEntries && _filtered.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ItemsList.Visibility = _filtered.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            ItemsList.ItemsSource = viewModels;
+            _window.Reset(_filtered.Count);
 
             int total = _entries.Count;
-            CountText.Text = viewModels.Count == total
+            CountText.Text = _filtered.Count == total
                 ? $"{total} {(total == 1 ? "experience" : "experiences")}"
-                : $"{viewModels.Count} of {total}";
+                : $"{_filtered.Count} of {total}";
+        }
 
-            return viewModels;
+        private void ItemsScroller_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (!_ready || _filtered.Count == 0)
+                return;
+
+            if (!_window.HasMoreContent)
+                return;
+
+            if (e.ExtentHeight <= 0 || e.ViewportHeight <= 0)
+                return;
+
+            double remaining = e.ExtentHeight - (e.VerticalOffset + e.ViewportHeight);
+
+            if (remaining <= ExperienceListWindow.LoadMoreThreshold)
+                _window.AppendBatch();
         }
 
         private void FilterBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -117,7 +154,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (!_ready)
                 return;
 
-            _ = ExperienceViewModel.EnrichImagesAsync(ApplyFilter());
+            ApplyFilter();
         }
 
         private void FavoritesOnly_Changed(object sender, RoutedEventArgs e)
@@ -125,7 +162,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (!_ready)
                 return;
 
-            _ = ExperienceViewModel.EnrichImagesAsync(ApplyFilter());
+            ApplyFilter();
         }
 
         private void Sort_Checked(object sender, RoutedEventArgs e)
@@ -134,16 +171,13 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
 
             _sort = sort;
-            _ = ExperienceViewModel.EnrichImagesAsync(ApplyFilter());
+            ApplyFilter();
         }
 
         private void Refresh_Click(object sender, RoutedEventArgs e)
         {
-            _ = ReloadAsync();
+            Reload();
             MainWindow.Current?.ShowToast("Library refreshed", "Saved experiences are up to date.");
-
-            // Re-apply filters so any externally changed entries show immediately.
-            _ = ExperienceViewModel.EnrichImagesAsync(ApplyFilter());
         }
 
         private void AddExperience_Click(object sender, RoutedEventArgs e)

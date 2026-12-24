@@ -47,8 +47,18 @@ opened inside the Rovian window.
   reload, so Home and Library stay in sync.
 - Playing an experience calls `RecordPlay`, which adds the experience to the
   library if needed, updates its metadata and sets `LastPlayedAt`.
-- `Settings.json` gains two Rovian options: `StartWithWindows` and
-  `ShowLaunchProgress`. All other options are the existing Corestrap settings.
+- `Settings.json` gains Rovian options: `StartWithWindows`, `ShowLaunchProgress`,
+  `LowEndMode`, `StartPage` (home, library or discovery, used when the launcher
+  opens) and `AlwaysOnTop`. Low-end mode adds 9 cards per batch instead of 18, lowers
+  the image cache to 8 MB / 24 images, decodes images at a smaller size and turns
+  off page transitions. All other options are the existing Corestrap settings.
+  The settings page also has a button to clear the in-memory image cache.
+- Discord Rich Presence uses `DiscordAppId` from `Settings.json` (Settings page,
+  Integrations). The application ID comes from a Discord application and defines
+  the name and icons shown in Discord. With an empty ID, Rich Presence stays off.
+  While the launcher window is open, `RovianLauncherRichPresence` shows Rovian
+  and the current page in Discord. When Roblox Player is running, the launcher
+  clears its own presence and the watcher process shows the game presence.
 
 ## Roblox integration
 
@@ -119,6 +129,19 @@ button. No discovery data is fabricated.
 - `AddExperienceDialog` accepts a numeric place ID, a `roblox.com/games/...`
   link, a games/start link or a `roblox://` URI, resolves it on Roblox and saves
   it to the library.
+
+## Safety and performance notes
+
+- `RobloxApi` only sends requests to `games.roblox.com`, `thumbnails.roblox.com`
+  and `apis.roblox.com` over HTTPS. Image URLs must be HTTPS and come from a
+  Roblox image host (`rbxcdn.com`, `roblox.com`, `robloxcdn.com`). Plain HTTP
+  image URLs are rejected.
+- `AddExperienceDialog.ParsePlaceId` accepts a numeric place ID, a link on
+  `roblox.com` or a subdomain (path `/games/<id>` or `placeId=` query), or a
+  `roblox://` link. Other hosts and schemes are rejected.
+- Home, Library and Discovery skip rebuilding their lists when the data did not
+  change (`LibraryService.Version`), so switching tabs keeps the scroll position
+  and does less work.
 
 ## Privacy and removed Corestrap services
 

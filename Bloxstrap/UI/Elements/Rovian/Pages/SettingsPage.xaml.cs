@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
+using Bloxstrap.UI.Utility;
 using Bloxstrap.UI.ViewModels.Rovian;
 
 namespace Bloxstrap.UI.Elements.Rovian.Pages
@@ -22,6 +23,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 MainWindow.Current?.ShowToast("Settings saved", "Your preferences were saved.");
 
             LoadThemeSelection();
+            LoadStartPageSelection();
 
             _ready = true;
         }
@@ -30,6 +32,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             _viewModel.Refresh();
             LoadThemeSelection();
+            LoadStartPageSelection();
 
             return Task.CompletedTask;
         }
@@ -45,6 +48,30 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             ThemeLight.IsChecked = theme == Enums.Theme.Light;
 
             _ready = true;
+        }
+
+        private void LoadStartPageSelection()
+        {
+            _ready = false;
+
+            string page = App.Settings.Prop.StartPage;
+
+            StartPageHome.IsChecked = page == "home";
+            StartPageLibrary.IsChecked = page == "library";
+            StartPageDiscovery.IsChecked = page == "discovery";
+
+            _ready = true;
+        }
+
+        private void StartPage_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_ready || sender is not RadioButton button || button.Tag is not string name)
+                return;
+
+            if (name is not ("home" or "library" or "discovery"))
+                return;
+
+            App.Settings.Prop.StartPage = name;
         }
 
         private void Theme_Checked(object sender, RoutedEventArgs e)
@@ -66,6 +93,12 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to apply theme: {ex.Message}");
                 App.Logger.WriteException(LOG_IDENT, ex);
             }
+        }
+
+        private void ClearImageCache_Click(object sender, RoutedEventArgs e)
+        {
+            ImageLoader.ClearCache();
+            MainWindow.Current?.ShowToast("Image cache cleared", "Game images will load again when needed.");
         }
 
         private void OpenAdvancedSettings_Click(object sender, RoutedEventArgs e)
@@ -101,6 +134,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             _viewModel.Refresh();
             LoadThemeSelection();
+            LoadStartPageSelection();
         }
     }
 }

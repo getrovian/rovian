@@ -13,6 +13,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
         private readonly ExperienceViewModel _experience;
         private bool _detailsLoaded;
+        private bool _viewActive;
 
         public DetailsPage(ExperienceViewModel experience)
         {
@@ -23,16 +24,21 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             InitializeComponent();
 
             Loaded += DetailsPage_Loaded;
+            Unloaded += DetailsPage_Unloaded;
         }
 
         private async void DetailsPage_Loaded(object sender, RoutedEventArgs e)
         {
+            if (!_viewActive)
+            {
+                _viewActive = true;
+                _experience.OnViewActivated();
+            }
+
             if (_detailsLoaded)
                 return;
 
             _detailsLoaded = true;
-
-            _experience.BeginLoadImage();
 
             if (_experience.UniverseId <= 0)
                 return;
@@ -55,6 +61,15 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to refresh details: {ex.Message}");
                 App.Logger.WriteException(LOG_IDENT, ex);
             }
+        }
+
+        private void DetailsPage_Unloaded(object sender, RoutedEventArgs e)
+        {
+            if (!_viewActive)
+                return;
+
+            _viewActive = false;
+            _experience.OnViewDeactivated();
         }
 
         private void Back_Click(object sender, RoutedEventArgs e) => MainWindow.Current?.GoBack();

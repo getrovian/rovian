@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -10,11 +11,27 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
     {
         private const string LOG_IDENT = "DiscoveryPage";
 
+        // Items are revealed in small batches as the user scrolls. The cards stay
+        // in the list; the virtualizing panel unloads images of cards that scroll
+        // off screen.
+        private enum SearchErrorDisplay
+        {
+            None,
+            Panel,
+            Toast
+        }
+
         private readonly List<DiscoverySort> _sorts = new();
+        private readonly List<DiscoveryExperience> _sortPool = new();
+        private readonly List<DiscoveryExperience> _searchPool = new();
+        private readonly ObservableCollection<ExperienceViewModel> _visibleItems = new();
+        private readonly ExperienceListWindow _window;
+        private readonly ScrollViewer? _scroller;
 
         private bool _buildingCategories;
         private bool _searchMode;
         private bool _sortsLoaded;
+        private bool _loadingMore;
         private string _selectedSortId = "";
         private string _searchQuery = "";
         private string? _nextPageToken;
@@ -23,6 +40,19 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         public DiscoveryPage()
         {
             InitializeComponent();
+
+            ItemsList.ItemsSource = _visibleItems;
+
+            ItemsList.ApplyTemplate();
+            _scroller = ItemsList.Template.FindName("PART_Scroller", ItemsList) as ScrollViewer;
+
+            if (_scroller is not null)
+                _scroller.ScrollChanged += ItemsScroller_ScrollChanged;
+
+            _window = new ExperienceListWindow(
+                _visibleItems,
+                _scroller,
+                index => new ExperienceViewModel(_searchMode ? _searchPool[index] : _sortPool[index]));
         }
 
         public async Task RefreshAsync()
@@ -33,10 +63,17 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
             }
 
+            // Keep the loaded items and the scroll position when the page is shown again.
             if (!_searchMode && !String.IsNullOrEmpty(_selectedSortId))
-                await LoadSortContentAsync(_selectedSortId);
+            {
+                if (_sortPool.Count == 0)
+                    await LoadSortContentAsync(_selectedSortId);
+            }
             else if (_searchMode && !String.IsNullOrEmpty(_searchQuery))
-                await RunSearchAsync(true);
+            {
+                if (_searchPool.Count == 0)
+                    await RunSearchAsync(true);
+            }
         }
 
         #region Browse
@@ -147,6 +184,9 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             int version = ++_version;
 
+            _sortPool.Clear();
+            _window.Reset(0);
+
             ShowLoading("Loading experiences…");
 
             IReadOnlyList<DiscoveryExperience> items = await App.Discovery.GetSortContentAsync(sortId);
@@ -160,12 +200,11 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
             }
 
-            var viewModels = items.Take(40).Select(x => new ExperienceViewModel(x)).ToList();
+            _sortPool.AddRange(items.Take(40));
 
-            LoadMoreButton.Visibility = Visibility.Collapsed;
-            ShowItems(viewModels);
-
-            await ExperienceViewModel.EnrichImagesAsync(viewModels);
+            _window.Reset(_sortPool.Count);
+            ShowItems();
+            UpdateLoadMoreState();
         }
 
         #endregion
@@ -227,60 +266,103 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (String.IsNullOrEmpty(_searchQuery))
                 return;
 
-            int version = reset ? ++_version : _version;
-
-            if (reset)
-                ShowLoading("Searching…");
-
-            DiscoverySearchPage page;
-
-            try
+            if (!reset)
             {
-                page = await App.Discovery.SearchAsync(_searchQuery, reset ? null : _nextPageToken);
+                await LoadMoreAsync();
+                return;
             }
-            catch (Exception ex)
+
+            int version = ++_version;
+
+            _nextPageToken = null;
+            _searchPool.Clear();
+            _window.Reset(0);
+
+            SearchSubtitle.Text = "Search results from Roblox";
+            ShowLoading("Searching…");
+
+            bool ok = await FetchSearchPageAsync(version, null, SearchErrorDisplay.Panel);
+
+            if (version != _version || !ok)
+                return;
+
+            // If the first page is tiny, pull one or two more pages so the first
+            // scrollable batch is still filled without loading everything up front.
+            for (int extra = 0; extra < 2 && _searchPool.Count < _window.BatchSize && _nextPageToken is not null; extra++)
             {
+                int before = _searchPool.Count;
+                bool fetched = await FetchSearchPageAsync(version, _nextPageToken, SearchErrorDisplay.None);
+
                 if (version != _version)
                     return;
 
-                App.Logger.WriteLine(LOG_IDENT, $"Search failed: {ex.Message}");
-                App.Logger.WriteException(LOG_IDENT, ex);
-                ShowError("Roblox search is not available right now. Check your connection and try again.");
-                return;
+                if (!fetched || _searchPool.Count == before)
+                    break;
             }
 
-            if (version != _version)
-                return;
-
-            _nextPageToken = page.NextPageToken;
-
-            var newViewModels = page.Items.Select(x => new ExperienceViewModel(x)).ToList();
-
-            List<ExperienceViewModel> all;
-
-            if (reset)
-            {
-                all = newViewModels;
-            }
-            else
-            {
-                all = (ItemsList.ItemsSource as IEnumerable<ExperienceViewModel>)?.ToList() ?? new List<ExperienceViewModel>();
-                var existing = all.Select(x => x.UniverseId).ToHashSet();
-                all.AddRange(newViewModels.Where(x => !existing.Contains(x.UniverseId)));
-            }
-
-            if (all.Count == 0)
+            if (_searchPool.Count == 0)
             {
                 ShowEmpty("No experiences matched your search. Try different words.");
                 return;
             }
 
-            SearchSubtitle.Text = $"{all.Count} {(all.Count == 1 ? "experience" : "experiences")} found";
+            _window.Reset(_searchPool.Count);
+            UpdateSearchSubtitle();
+            ShowItems();
+            UpdateLoadMoreState();
+        }
 
-            LoadMoreButton.Visibility = _nextPageToken is not null ? Visibility.Visible : Visibility.Collapsed;
-            ShowItems(all);
+        private async Task<bool> FetchSearchPageAsync(int version, string? pageToken, SearchErrorDisplay errorDisplay)
+        {
+            DiscoverySearchPage page;
 
-            await ExperienceViewModel.EnrichImagesAsync(newViewModels);
+            try
+            {
+                page = await App.Discovery.SearchAsync(_searchQuery, pageToken);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Search failed: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+
+                if (version == _version)
+                {
+                    if (errorDisplay == SearchErrorDisplay.Panel)
+                        ShowError("Roblox search is not available right now. Check your connection and try again.");
+                    else if (errorDisplay == SearchErrorDisplay.Toast)
+                        MainWindow.Current?.ShowToast("Could not load more", "Check your connection and try again.");
+                }
+
+                return false;
+            }
+
+            if (version != _version)
+                return false;
+
+            _nextPageToken = page.NextPageToken;
+
+            var existing = _searchPool.Select(x => x.UniverseId).ToHashSet();
+
+            foreach (var item in page.Items)
+            {
+                if (item.UniverseId > 0 && existing.Add(item.UniverseId))
+                    _searchPool.Add(item);
+            }
+
+            _window.SetPoolCount(_searchPool.Count);
+
+            return true;
+        }
+
+        private void UpdateSearchSubtitle()
+        {
+            int shown = _visibleItems.Count;
+            bool more = HasMoreItems();
+            string noun = shown == 1 ? "experience" : "experiences";
+
+            SearchSubtitle.Text = more
+                ? $"{shown} {noun} loaded · scroll for more"
+                : $"{shown} {noun} found";
         }
 
         private void ClearSearch_Click(object sender, RoutedEventArgs e)
@@ -291,13 +373,88 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 window.ClearSearchBox();
         }
 
+        #endregion
+
+        #region Incremental loading
+
+        private bool HasMoreItems()
+        {
+            return _window.HasMoreContent || (_searchMode && _nextPageToken is not null);
+        }
+
+        private async Task LoadMoreAsync()
+        {
+            if (_loadingMore)
+                return;
+
+            if (_searchMode && String.IsNullOrEmpty(_searchQuery))
+                return;
+
+            if (!HasMoreItems())
+            {
+                UpdateLoadMoreState();
+                return;
+            }
+
+            _loadingMore = true;
+            LoadMoreButton.IsEnabled = false;
+
+            try
+            {
+                if (_searchMode)
+                {
+                    int version = _version;
+                    int added = _window.AppendBatch();
+
+                    if (added < _window.BatchSize && _window.EndIndex >= _searchPool.Count && _nextPageToken is not null)
+                    {
+                        bool fetched = await FetchSearchPageAsync(version, _nextPageToken, SearchErrorDisplay.Toast);
+
+                        if (version != _version)
+                            return;
+
+                        if (fetched)
+                            _window.AppendBatch();
+                    }
+
+                    if (version == _version)
+                        UpdateSearchSubtitle();
+                }
+                else
+                {
+                    _window.AppendBatch();
+                }
+            }
+            finally
+            {
+                _loadingMore = false;
+                LoadMoreButton.IsEnabled = true;
+                UpdateLoadMoreState();
+            }
+        }
+
         private void LoadMore_Click(object sender, RoutedEventArgs e)
         {
-            if (_searchMode && _nextPageToken is not null)
-            {
-                LoadMoreButton.IsEnabled = false;
-                _ = RunSearchAsync(false).ContinueWith(_ => Dispatcher.BeginInvoke(new Action(() => LoadMoreButton.IsEnabled = true)));
-            }
+            _ = LoadMoreAsync();
+        }
+
+        private void ItemsScroller_ScrollChanged(object sender, ScrollChangedEventArgs e)
+        {
+            if (_loadingMore)
+                return;
+
+            if (e.ExtentHeight <= 0 || e.ViewportHeight <= 0)
+                return;
+
+            double remaining = e.ExtentHeight - (e.VerticalOffset + e.ViewportHeight);
+
+            if (remaining <= ExperienceListWindow.LoadMoreThreshold)
+                _ = LoadMoreAsync();
+        }
+
+        private void UpdateLoadMoreState()
+        {
+            LoadMoreButton.Visibility = HasMoreItems() ? Visibility.Visible : Visibility.Collapsed;
         }
 
         #endregion
@@ -308,7 +465,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             ErrorPanel.Visibility = Visibility.Collapsed;
             EmptyPanel.Visibility = Visibility.Collapsed;
-            ItemsScroller.Visibility = Visibility.Collapsed;
+            ItemsList.Visibility = Visibility.Collapsed;
+            LoadMoreButton.Visibility = Visibility.Collapsed;
             LoadingPanel.Visibility = Visibility.Visible;
         }
 
@@ -316,7 +474,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             LoadingPanel.Visibility = Visibility.Collapsed;
             EmptyPanel.Visibility = Visibility.Collapsed;
-            ItemsScroller.Visibility = Visibility.Collapsed;
+            ItemsList.Visibility = Visibility.Collapsed;
+            LoadMoreButton.Visibility = Visibility.Collapsed;
 
             ErrorText.Text = message;
             ErrorPanel.Visibility = Visibility.Visible;
@@ -329,20 +488,20 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             LoadingPanel.Visibility = Visibility.Collapsed;
             ErrorPanel.Visibility = Visibility.Collapsed;
-            ItemsScroller.Visibility = Visibility.Collapsed;
+            ItemsList.Visibility = Visibility.Collapsed;
+            LoadMoreButton.Visibility = Visibility.Collapsed;
 
             EmptyText.Text = message;
             EmptyPanel.Visibility = Visibility.Visible;
         }
 
-        private void ShowItems(List<ExperienceViewModel> items)
+        private void ShowItems()
         {
             LoadingPanel.Visibility = Visibility.Collapsed;
             ErrorPanel.Visibility = Visibility.Collapsed;
             EmptyPanel.Visibility = Visibility.Collapsed;
 
-            ItemsList.ItemsSource = items;
-            ItemsScroller.Visibility = Visibility.Visible;
+            ItemsList.Visibility = Visibility.Visible;
         }
 
         private void Retry_Click(object sender, RoutedEventArgs e)

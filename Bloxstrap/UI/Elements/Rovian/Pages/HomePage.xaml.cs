@@ -12,6 +12,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         private const string LOG_IDENT = "HomePage";
 
         private int _discoveryVersion;
+        private int _libraryVersion = -1;
         private bool _discoveryLoaded;
         private bool _refreshInProgress;
 
@@ -26,20 +27,23 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             if (!Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(new Action(() => _ = RefreshLibraryAsync()));
+                Dispatcher.BeginInvoke(new Action(RefreshLibrary));
                 return;
             }
 
-            _ = RefreshLibraryAsync();
+            RefreshLibrary();
         }
 
-        public async Task RefreshAsync()
+        public Task RefreshAsync()
         {
-            await RefreshLibraryAsync();
+            if (_libraryVersion != App.Library.Version)
+                RefreshLibrary();
+
             _ = LoadDiscoveryAsync(false);
+            return Task.CompletedTask;
         }
 
-        private async Task RefreshLibraryAsync()
+        private void RefreshLibrary()
         {
             if (_refreshInProgress)
                 return;
@@ -48,6 +52,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             try
             {
+                _libraryVersion = App.Library.Version;
+
                 var entries = App.Library.Entries.ToList();
 
                 EmptyLibraryPanel.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -82,9 +88,6 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
                 FavoritesSection.Visibility = favorites.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                 AddedSection.Visibility = added.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-                var all = recent.Concat(favorites).Concat(added).Distinct().ToList();
-                await ExperienceViewModel.EnrichImagesAsync(all);
             }
             catch (Exception ex)
             {
@@ -130,8 +133,6 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 _discoveryLoaded = true;
                 DiscoverLoading.Visibility = Visibility.Collapsed;
                 DiscoverScroller.Visibility = Visibility.Visible;
-
-                await ExperienceViewModel.EnrichImagesAsync(viewModels);
             }
             catch (Exception ex)
             {

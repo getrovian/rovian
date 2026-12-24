@@ -115,6 +115,51 @@
                 <ui:ToggleSwitch IsChecked="{Binding CheckForUpdates, Mode=TwoWay}" />
             </controls:OptionControl>
 
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Start page" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Choose the page Rovian opens on when it starts." />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <RadioButton
+                            x:Name="StartPageHome"
+                            GroupName="RovianStartPage"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="home"
+                            Checked="StartPage_Checked"
+                            Content="Home" />
+                        <RadioButton
+                            x:Name="StartPageLibrary"
+                            GroupName="RovianStartPage"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="library"
+                            Checked="StartPage_Checked"
+                            Content="Library" />
+                        <RadioButton
+                            x:Name="StartPageDiscovery"
+                            GroupName="RovianStartPage"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="discovery"
+                            Checked="StartPage_Checked"
+                            Content="Discovery" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!--  Launch behavior  -->
             <TextBlock
                 Margin="0,20,0,4"
@@ -138,6 +183,26 @@
                 <ui:ToggleSwitch IsChecked="{Binding BackgroundUpdatesEnabled, Mode=TwoWay}" />
             </controls:OptionControl>
 
+            <!--  Performance  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Performance" />
+            <controls:OptionControl
+                Description="For low-end devices. Loads fewer experiences at once, keeps fewer images in memory and turns off page animations. Save to apply."
+                Header="Low-end device mode">
+                <ui:ToggleSwitch IsChecked="{Binding LowEndMode, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Remove all downloaded game images from memory. They load again the next time you open a page."
+                Header="Image cache">
+                <ui:Button
+                    MinWidth="96"
+                    Click="ClearImageCache_Click"
+                    Content="Clear cache" />
+            </controls:OptionControl>
+
             <!--  Integrations  -->
             <TextBlock
                 Margin="0,20,0,4"
@@ -150,9 +215,53 @@
             </controls:OptionControl>
 
             <controls:OptionControl
-                Description="Show the experience you are playing on your Discord profile."
+                Description="Show Rovian in Discord while you use the launcher, and the game you are playing. Needs a Discord application ID below. Save to apply."
                 Header="Discord Rich Presence">
                 <ui:ToggleSwitch IsChecked="{Binding UseDiscordRichPresence, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Discord application ID" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Required for Rich Presence. Create an application at discord.com/developers/applications and paste its Application ID here. The name and icons in Discord come from that application. Save to apply." />
+                    </StackPanel>
+                    <ui:TextBox
+                        Grid.Column="1"
+                        Width="230"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Discord application ID"
+                        PlaceholderText="Application ID"
+                        Text="{Binding DiscordAppId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+            </Border>
+
+            <controls:OptionControl
+                Description="Show the Play and Join buttons on the Discord activity card."
+                Header="Show Discord buttons">
+                <ui:ToggleSwitch IsChecked="{Binding ShowDiscordButtons, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Show your Roblox account name on your Discord profile."
+                Header="Show account on Discord">
+                <ui:ToggleSwitch IsChecked="{Binding ShowAccountOnDiscord, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Show the server location and region in the join log and the tray menu."
+                Header="Show server details">
+                <ui:ToggleSwitch IsChecked="{Binding ShowServerDetails, Mode=TwoWay}" />
             </controls:OptionControl>
 
             <!--  Application  -->
@@ -160,6 +269,12 @@
                 Margin="0,20,0,4"
                 Style="{StaticResource RovianSectionTitle}"
                 Text="Application" />
+            <controls:OptionControl
+                Description="Keep the Rovian window in front of other windows."
+                Header="Always on top">
+                <ui:ToggleSwitch IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}" />
+            </controls:OptionControl>
+
             <controls:OptionControl
                 Description="Show developer options in advanced settings, such as custom themes and test mode."
                 Header="Developer mode">

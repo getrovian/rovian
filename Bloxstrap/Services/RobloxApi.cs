@@ -15,6 +15,20 @@ namespace Bloxstrap.Services
 
         private const int ChunkSize = 50;
 
+        private static readonly string[] TrustedApiHosts =
+        {
+            "games.roblox.com",
+            "thumbnails.roblox.com",
+            "apis.roblox.com"
+        };
+
+        private static readonly string[] TrustedImageHosts =
+        {
+            "rbxcdn.com",
+            "roblox.com",
+            "robloxcdn.com"
+        };
+
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
             PropertyNameCaseInsensitive = true
@@ -22,6 +36,12 @@ namespace Bloxstrap.Services
 
         internal static async Task<T?> GetJsonAsync<T>(string url, CancellationToken token = default) where T : class
         {
+            if (!IsTrustedApiUrl(url))
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Blocked request to an untrusted URL");
+                return null;
+            }
+
             try
             {
                 using var response = await App.HttpClient.GetAsync(url, token).ConfigureAwait(false);
@@ -115,7 +135,7 @@ namespace Bloxstrap.Services
 
                 foreach (var item in response.Data)
                 {
-                    if (item.TargetId > 0 && item.State == "Completed" && IsHttpUrl(item.ImageUrl))
+                    if (item.TargetId > 0 && item.State == "Completed" && IsTrustedImageUrl(item.ImageUrl))
                         result[item.TargetId] = item.ImageUrl!;
                 }
             }
@@ -143,7 +163,7 @@ namespace Bloxstrap.Services
 
                 foreach (var entry in response.Data)
                 {
-                    var thumbnail = entry.Thumbnails?.FirstOrDefault(x => x.State == "Completed" && IsHttpUrl(x.ImageUrl));
+                    var thumbnail = entry.Thumbnails?.FirstOrDefault(x => x.State == "Completed" && IsTrustedImageUrl(x.ImageUrl));
 
                     if (entry.UniverseId > 0 && thumbnail is not null)
                         result[entry.UniverseId] = thumbnail.ImageUrl!;
@@ -153,13 +173,40 @@ namespace Bloxstrap.Services
             return result;
         }
 
-        public static bool IsHttpUrl(string? url)
+        /// <summary>True for an absolute HTTPS image URL from a known Roblox image host.</summary>
+        public static bool IsTrustedImageUrl(string? url)
         {
             if (String.IsNullOrWhiteSpace(url))
                 return false;
 
-            return Uri.TryCreate(url, UriKind.Absolute, out var uri)
-                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+                return false;
+
+            return IsTrustedHost(uri.Host, TrustedImageHosts);
+        }
+
+        private static bool IsTrustedApiUrl(string? url)
+        {
+            if (String.IsNullOrWhiteSpace(url))
+                return false;
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+                return false;
+
+            return Array.Exists(TrustedApiHosts, host => String.Equals(host, uri.Host, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool IsTrustedHost(string host, string[] suffixes)
+        {
+            host = host.ToLowerInvariant();
+
+            foreach (string suffix in suffixes)
+            {
+                if (host == suffix || host.EndsWith("." + suffix, StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
         }
 
         private static IEnumerable<List<T>> Chunk<T>(List<T> source, int size)

@@ -110,16 +110,12 @@
 
         <!--  Content  -->
         <Grid Grid.Row="2">
-            <ScrollViewer
-                x:Name="ItemsScroller"
-                HorizontalScrollBarVisibility="Disabled"
-                VerticalScrollBarVisibility="Auto">
-                <ItemsControl
-                    x:Name="ItemsList"
-                    Margin="0,4,0,0"
-                    ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
-                    ItemsPanel="{StaticResource RovianWrapCardsPanel}" />
-            </ScrollViewer>
+            <ItemsControl
+                x:Name="ItemsList"
+                Margin="0,4,0,0"
+                ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                ItemsPanel="{StaticResource RovianVirtualizingWrapCardsPanel}"
+                Style="{StaticResource RovianCardsItemsControl}" />
 
             <Border
                 x:Name="EmptyLibraryPanel"

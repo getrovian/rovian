@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
+using Bloxstrap.Integrations;
 using Bloxstrap.UI.Elements.Rovian.Pages;
 using Bloxstrap.UI.ViewModels.Rovian;
 
@@ -29,6 +30,9 @@ namespace Bloxstrap.UI.Elements.Rovian
         private DiscoveryPage? _discoveryPage;
         private SettingsPage? _settingsPage;
 
+        private RovianLauncherRichPresence? _richPresence;
+        private string _presenceDetails = "Using Rovian";
+
         private bool _ready;
 
         public MainWindow(string initialPage = "home")
@@ -40,9 +44,31 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             LoadWindowState();
 
+            Topmost = App.Settings.Prop.AlwaysOnTop;
+
             _ready = true;
 
             Navigate(String.IsNullOrWhiteSpace(initialPage) ? "home" : initialPage, addToHistory: false);
+
+            RefreshRichPresence();
+        }
+
+        /// <summary>Starts, stops or restarts the launcher Discord presence from the settings.</summary>
+        public void RefreshRichPresence()
+        {
+            _richPresence?.Dispose();
+            _richPresence = null;
+
+            try
+            {
+                _richPresence = new RovianLauncherRichPresence();
+                _richPresence.SetDetails(_presenceDetails);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Could not refresh launcher presence: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+            }
         }
 
         #region Window state
@@ -99,6 +125,9 @@ namespace Bloxstrap.UI.Elements.Rovian
         {
             SaveWindowState();
 
+            _richPresence?.Dispose();
+            _richPresence = null;
+
             if (ReferenceEquals(Current, this))
                 Current = null;
 
@@ -150,6 +179,10 @@ namespace Bloxstrap.UI.Elements.Rovian
             if (_currentPage is not null)
                 _history.Push((_currentKey, _currentPage));
 
+            _presenceDetails = String.IsNullOrWhiteSpace(experience.Name)
+                ? "Viewing an experience"
+                : $"Viewing {experience.Name}";
+
             var page = new DetailsPage(experience);
             ShowPage("", page);
         }
@@ -193,6 +226,17 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             SetNavSelection(key);
 
+            _presenceDetails = key switch
+            {
+                "home" => "Browsing Home",
+                "library" => "Browsing Library",
+                "discovery" => "Browsing Discovery",
+                "settings" => "In Settings",
+                _ => _presenceDetails
+            };
+
+            _richPresence?.SetDetails(_presenceDetails);
+
             if (page is Pages.IRefreshablePage refreshable)
                 _ = refreshable.RefreshAsync();
         }
@@ -210,6 +254,13 @@ namespace Bloxstrap.UI.Elements.Rovian
         /// </summary>
         private void PlayPageTransition(UserControl page)
         {
+            if (App.Settings.Prop.LowEndMode)
+            {
+                page.Opacity = 1;
+                page.RenderTransform = Transform.Identity;
+                return;
+            }
+
             try
             {
                 var offset = new TranslateTransform(0, 16);
@@ -243,6 +294,13 @@ namespace Bloxstrap.UI.Elements.Rovian
         /// </summary>
         private void PlayTitleTransition()
         {
+            if (App.Settings.Prop.LowEndMode)
+            {
+                PageTitle.Opacity = 1;
+                PageTitle.RenderTransform = Transform.Identity;
+                return;
+            }
+
             try
             {
                 var offset = new TranslateTransform(0, 6);

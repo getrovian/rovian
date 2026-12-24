@@ -3,6 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:rovvm="clr-namespace:Bloxstrap.UI.ViewModels.Rovian"
+    xmlns:rov="clr-namespace:Bloxstrap.UI.Elements.Rovian"
     xmlns:conv="clr-namespace:Bloxstrap.UI.Converters">
 
     <BooleanToVisibilityConverter x:Key="RovianBoolToVisibility" />
@@ -138,20 +139,67 @@
         </Style.Triggers>
     </Style>
 
+    <!--  Like thumb: green when the experience is liked  -->
+    <Style
+        x:Key="RovianLikeIcon"
+        BasedOn="{StaticResource {x:Type ui:SymbolIcon}}"
+        TargetType="ui:SymbolIcon">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsLiked}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Dislike thumb: red when the experience is disliked  -->
+    <Style
+        x:Key="RovianDislikeIcon"
+        BasedOn="{StaticResource {x:Type ui:SymbolIcon}}"
+        TargetType="ui:SymbolIcon">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsDisliked}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <ItemsPanelTemplate x:Key="RovianHorizontalCardsPanel">
         <StackPanel Orientation="Horizontal" />
     </ItemsPanelTemplate>
 
-    <ItemsPanelTemplate x:Key="RovianWrapCardsPanel">
-        <WrapPanel Orientation="Horizontal" />
+    <ItemsPanelTemplate x:Key="RovianVirtualizingWrapCardsPanel">
+        <rov:VirtualizingWrapPanel ItemWidth="244" ItemHeight="264" />
     </ItemsPanelTemplate>
+
+    <!--  Card grid list. The ScrollViewer lives in the template so the wrap panel
+          drives scrolling (extent, scrollbar, mouse wheel).  -->
+    <Style x:Key="RovianCardsItemsControl" TargetType="ItemsControl">
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ItemsControl">
+                    <ScrollViewer
+                        x:Name="PART_Scroller"
+                        CanContentScroll="True"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!--  Reusable experience card  -->
     <DataTemplate x:Key="RovianExperienceCardTemplate" DataType="{x:Type rovvm:ExperienceViewModel}">
         <Border
             Width="232"
+            Height="252"
             Margin="0,0,12,12"
             ClipToBounds="True"
+            rov:ExperienceCardActivation.IsEnabled="True"
             Style="{StaticResource RovianCard}">
             <StackPanel>
                 <Grid Height="130">
@@ -204,7 +252,7 @@
 
                         <ui:Button
                             Grid.Column="0"
-                            Padding="9,4"
+                            Padding="7,4"
                             HorizontalAlignment="Left"
                             AutomationProperties.Name="Play"
                             Command="{Binding PlayCommand}"
@@ -217,37 +265,63 @@
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
                             <ui:Button
-                                Padding="7,5"
+                                Padding="6,4"
+                                AutomationProperties.Name="{Binding LikeButtonText}"
+                                Command="{Binding LikeCommand}"
+                                ToolTip="{Binding LikeButtonText}">
+                                <ui:SymbolIcon
+                                    Filled="{Binding IsLiked}"
+                                    FontSize="13"
+                                    Style="{StaticResource RovianLikeIcon}"
+                                    Symbol="ThumbLike24" />
+                            </ui:Button>
+
+                            <ui:Button
+                                Margin="3,0,0,0"
+                                Padding="6,4"
+                                AutomationProperties.Name="{Binding DislikeButtonText}"
+                                Command="{Binding DislikeCommand}"
+                                ToolTip="{Binding DislikeButtonText}">
+                                <ui:SymbolIcon
+                                    Filled="{Binding IsDisliked}"
+                                    FontSize="13"
+                                    Style="{StaticResource RovianDislikeIcon}"
+                                    Symbol="ThumbDislike24" />
+                            </ui:Button>
+
+                            <ui:Button
+                                Margin="3,0,0,0"
+                                Padding="6,4"
                                 AutomationProperties.Name="{Binding FavoriteButtonText}"
                                 Command="{Binding ToggleFavoriteCommand}"
                                 ToolTip="{Binding FavoriteButtonText}">
                                 <ui:SymbolIcon
                                     Filled="{Binding IsFavorite}"
-                                    FontSize="14"
+                                    FontSize="13"
                                     Style="{StaticResource RovianFavoriteIcon}"
                                     Symbol="Star24" />
                             </ui:Button>
 
                             <!--  Add to library, shown when the experience is not in the library  -->
                             <ui:Button
-                                Margin="4,0,0,0"
-                                Padding="7,5"
+                                Margin="3,0,0,0"
+                                Padding="6,4"
                                 AutomationProperties.Name="Add to library"
                                 Command="{Binding AddToLibraryCommand}"
                                 ToolTip="Add to library"
                                 Visibility="{Binding IsInLibrary, Converter={StaticResource RovianInverseBoolToVisibility}}">
-                                <ui:SymbolIcon Filled="False" FontSize="14" Symbol="Add24" />
+                                <ui:SymbolIcon Filled="False" FontSize="13" Symbol="Add24" />
                             </ui:Button>
 
                             <!--  Remove from library, shown when the experience is in the library  -->
                             <ui:Button
-                                Margin="4,0,0,0"
-                                Padding="7,5"
+                                Margin="3,0,0,0"
+                                Padding="6,4"
                                 AutomationProperties.Name="Remove from library"
                                 Command="{Binding RemoveCommand}"
                                 ToolTip="Remove from library"
                                 Visibility="{Binding IsInLibrary, Converter={StaticResource RovianBoolToVisibility}}">
-                                <ui:SymbolIcon Filled="False" FontSize="14" Symbol="Delete24" />
+                                <ui:SymbolIcon Filled="False" FontSize="13" Symbol="Delete24" />
                             </ui:Button>
                         </StackPanel>
                     </Grid>

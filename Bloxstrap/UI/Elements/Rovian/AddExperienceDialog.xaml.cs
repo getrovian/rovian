@@ -37,24 +37,40 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             input = input.Trim();
 
+            if (!input.Contains("://", StringComparison.Ordinal) && input.Contains("roblox.com", StringComparison.OrdinalIgnoreCase))
+                input = "https://" + input;
+
             string? candidate = null;
 
             if (Regex.IsMatch(input, @"^\d{1,19}$"))
             {
                 candidate = input;
             }
-            else
+            else if (Uri.TryCreate(input, UriKind.Absolute, out Uri? uri))
             {
-                Match match = Regex.Match(input, @"roblox\.com/games/(\d+)", RegexOptions.IgnoreCase);
+                if (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                {
+                    // Only accept links on roblox.com and its subdomains.
+                    string host = uri.Host.ToLowerInvariant();
 
-                if (!match.Success)
-                    match = Regex.Match(input, @"[?&]placeId=(\d+)", RegexOptions.IgnoreCase);
+                    if (host == "roblox.com" || host.EndsWith(".roblox.com", StringComparison.Ordinal))
+                    {
+                        Match match = Regex.Match(uri.AbsolutePath, @"^/games/(\d+)", RegexOptions.IgnoreCase);
 
-                if (!match.Success)
-                    match = Regex.Match(input, @"placeId=(\d+)", RegexOptions.IgnoreCase);
+                        if (!match.Success)
+                            match = Regex.Match(uri.PathAndQuery, @"[?&]placeId=(\d+)", RegexOptions.IgnoreCase);
 
-                if (match.Success)
-                    candidate = match.Groups[1].Value;
+                        if (match.Success)
+                            candidate = match.Groups[1].Value;
+                    }
+                }
+                else if (uri.Scheme == "roblox")
+                {
+                    Match match = Regex.Match(uri.OriginalString, @"[?&]?placeId=(\d+)", RegexOptions.IgnoreCase);
+
+                    if (match.Success)
+                        candidate = match.Groups[1].Value;
+                }
             }
 
             if (candidate is null || !long.TryParse(candidate, NumberStyles.None, CultureInfo.InvariantCulture, out long placeId) || placeId <= 0)

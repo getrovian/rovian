@@ -207,7 +207,12 @@ namespace Bloxstrap
 
         public static void LaunchMenu()
         {
-            LaunchRovian();
+            string startPage = App.Settings.Prop.StartPage;
+
+            if (String.IsNullOrWhiteSpace(startPage))
+                startPage = "home";
+
+            LaunchRovian(startPage);
         }
 
         public static void LaunchRoblox(LaunchMode launchMode)

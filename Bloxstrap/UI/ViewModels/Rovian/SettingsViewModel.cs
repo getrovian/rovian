@@ -3,6 +3,8 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 
 using Bloxstrap.Services;
+using Bloxstrap.UI.Elements.Rovian;
+using Bloxstrap.UI.Utility;
 
 namespace Bloxstrap.UI.ViewModels.Rovian
 {
@@ -49,6 +51,19 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             }
         }
 
+        public bool LowEndMode
+        {
+            get => App.Settings.Prop.LowEndMode;
+            set
+            {
+                if (App.Settings.Prop.LowEndMode == value)
+                    return;
+
+                App.Settings.Prop.LowEndMode = value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
         public bool ConfirmLaunches
         {
             get => App.Settings.Prop.ConfirmLaunches;
@@ -71,6 +86,72 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                     return;
 
                 App.Settings.Prop.UseDiscordRichPresence = value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
+        public string DiscordAppId
+        {
+            get => App.Settings.Prop.DiscordAppId;
+            set
+            {
+                string appId = (value ?? "").Trim();
+
+                if (App.Settings.Prop.DiscordAppId == appId)
+                    return;
+
+                App.Settings.Prop.DiscordAppId = appId;
+            }
+        }
+
+        public bool ShowDiscordButtons
+        {
+            get => !App.Settings.Prop.HideRPCButtons;
+            set
+            {
+                if (App.Settings.Prop.HideRPCButtons == !value)
+                    return;
+
+                App.Settings.Prop.HideRPCButtons = !value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
+        public bool ShowAccountOnDiscord
+        {
+            get => App.Settings.Prop.ShowAccountOnRichPresence;
+            set
+            {
+                if (App.Settings.Prop.ShowAccountOnRichPresence == value)
+                    return;
+
+                App.Settings.Prop.ShowAccountOnRichPresence = value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
+        public bool ShowServerDetails
+        {
+            get => App.Settings.Prop.ShowServerDetails;
+            set
+            {
+                if (App.Settings.Prop.ShowServerDetails == value)
+                    return;
+
+                App.Settings.Prop.ShowServerDetails = value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
+        public bool AlwaysOnTop
+        {
+            get => App.Settings.Prop.AlwaysOnTop;
+            set
+            {
+                if (App.Settings.Prop.AlwaysOnTop == value)
+                    return;
+
+                App.Settings.Prop.AlwaysOnTop = value;
                 OnPropertyChanged(String.Empty);
             }
         }
@@ -164,7 +245,15 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             App.Settings.Save();
             App.State.Save();
 
+            ImageLoader.TrimCache();
+
             StartupService.SetEnabled(App.Settings.Prop.StartWithWindows);
+
+            if (MainWindow.Current is not null)
+            {
+                MainWindow.Current.Topmost = App.Settings.Prop.AlwaysOnTop;
+                MainWindow.Current.RefreshRichPresence();
+            }
 
             SettingsSaved?.Invoke(this, EventArgs.Empty);
         }

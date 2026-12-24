@@ -21,6 +21,13 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         private ImageSource? _image;
         private int _imageVersion;
         private bool _imageRequested;
+        private CancellationTokenSource? _imageCts;
+        private int _activeViewCount;
+        private bool _enrichmentQueued;
+
+        private static readonly object EnrichmentLock = new();
+        private static readonly List<ExperienceViewModel> EnrichmentQueue = new();
+        private static bool _enrichmentWorkerRunning;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -44,6 +51,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
         public IRelayCommand PlayCommand { get; }
         public IRelayCommand DetailsCommand { get; }
+        public IRelayCommand LikeCommand { get; }
+        public IRelayCommand DislikeCommand { get; }
         public IRelayCommand ToggleFavoriteCommand { get; }
         public IRelayCommand AddToLibraryCommand { get; }
         public IRelayCommand RemoveCommand { get; }
@@ -66,6 +75,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
             PlayCommand = new RelayCommand(Play);
             DetailsCommand = new RelayCommand(() => MainWindow.Current?.OpenDetails(this));
+            LikeCommand = new RelayCommand(() => ToggleVote(1));
+            DislikeCommand = new RelayCommand(() => ToggleVote(-1));
             ToggleFavoriteCommand = new RelayCommand(ToggleFavorite);
             AddToLibraryCommand = new RelayCommand(AddToLibrary);
             RemoveCommand = new RelayCommand(RemoveFromLibrary);
@@ -120,6 +131,25 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         public bool IsInLibrary => App.Library.Contains(UniverseId);
 
         public bool IsFavorite => App.Library.IsFavorite(UniverseId);
+
+        /// <summary>1 = liked, -1 = disliked, 0 = no vote.</summary>
+        public int UserVote
+        {
+            get
+            {
+                var votes = App.State.Prop.Votes;
+
+                if (UniverseId <= 0 || votes is null)
+                    return 0;
+
+                return votes.TryGetValue(UniverseId, out int vote) ? vote : 0;
+            }
+        }
+
+        public bool IsLiked => UserVote == 1;
+        public bool IsDisliked => UserVote == -1;
+        public string LikeButtonText => IsLiked ? "Remove like" : "Like";
+        public string DislikeButtonText => IsDisliked ? "Remove dislike" : "Dislike";
 
         public bool HasLastPlayed => !String.IsNullOrEmpty(LastPlayedText);
 
@@ -184,12 +214,14 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         {
             get
             {
-                long total = UpVotes + DownVotes;
+                long up = UpVotes + (IsLiked ? 1 : 0);
+                long down = DownVotes + (IsDisliked ? 1 : 0);
+                long total = up + down;
 
                 if (total <= 0)
                     return "—";
 
-                int percent = (int)Math.Round(100.0 * UpVotes / total);
+                int percent = (int)Math.Round(100.0 * up / total);
                 return $"{percent}% ({FormatCount(total)})";
             }
         }
@@ -265,7 +297,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
         public void SetThumbnailUrl(string? url)
         {
-            if (!RobloxApi.IsHttpUrl(url) || ThumbnailUrl == url)
+            if (!RobloxApi.IsTrustedImageUrl(url) || ThumbnailUrl == url)
                 return;
 
             ThumbnailUrl = url!;
@@ -274,7 +306,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
         public void SetIconUrl(string? url)
         {
-            if (!RobloxApi.IsHttpUrl(url))
+            if (!RobloxApi.IsTrustedImageUrl(url))
                 return;
 
             IconUrl = url!;
@@ -283,10 +315,63 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
         #endregion
 
+        /// <summary>
+        /// True while at least one visible card or the details page is showing this experience.
+        /// Off-screen items release their image so low-end devices only keep what is on screen.
+        /// </summary>
+        public bool HasActiveView => _activeViewCount > 0;
+
         #region Images
 
         /// <summary>
-        /// Fetches missing thumbnails/icons for a list of items and starts loading their images.
+        /// Called when a card or the details page becomes visible for this experience.
+        /// Images are only requested while a view is active.
+        /// </summary>
+        public void OnViewActivated()
+        {
+            _activeViewCount++;
+
+            if (_activeViewCount != 1)
+                return;
+
+            if (_image is not null || _imageRequested)
+                return;
+
+            if (String.IsNullOrEmpty(ThumbnailUrl) && String.IsNullOrEmpty(IconUrl))
+                QueueEnrichment(this);
+            else
+                BeginLoadImage();
+        }
+
+        /// <summary>
+        /// Called when a card is recycled/unloaded or the details page is closed.
+        /// Releases the decoded image and cancels any download still in flight.
+        /// </summary>
+        public void OnViewDeactivated()
+        {
+            if (_activeViewCount <= 0)
+                return;
+
+            _activeViewCount--;
+
+            if (_activeViewCount == 0)
+                ReleaseImage();
+        }
+
+        private void ReleaseImage()
+        {
+            _imageVersion++;
+            _imageCts?.Cancel();
+            _imageCts = null;
+            _imageRequested = false;
+
+            if (_image is not null)
+                Image = null;
+        }
+
+        /// <summary>
+        /// Fetches missing thumbnails/icons for a list of items and starts loading their images
+        /// when they are currently visible.
         /// Never throws; items simply keep the placeholder when data is unavailable.
         /// </summary>
         public static async Task EnrichImagesAsync(IEnumerable<ExperienceViewModel> items, CancellationToken token = default)
@@ -296,9 +381,114 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             if (list.Count == 0)
                 return;
 
+            await FetchImageUrlsAsync(list, token);
+
+            foreach (var item in list)
+            {
+                if (item.HasActiveView)
+                    item.BeginLoadImage();
+            }
+        }
+
+        private static void QueueEnrichment(ExperienceViewModel item)
+        {
+            bool startWorker = false;
+
+            lock (EnrichmentLock)
+            {
+                if (item._enrichmentQueued)
+                    return;
+
+                item._enrichmentQueued = true;
+                EnrichmentQueue.Add(item);
+
+                if (!_enrichmentWorkerRunning)
+                {
+                    _enrichmentWorkerRunning = true;
+                    startWorker = true;
+                }
+            }
+
+            if (startWorker)
+                _ = RunEnrichmentWorkerAsync();
+        }
+
+        /// <summary>
+        /// Collects visible cards that are missing image URLs and fetches them in batches,
+        /// instead of enriching every item in a page at once.
+        /// </summary>
+        private static async Task RunEnrichmentWorkerAsync()
+        {
             try
             {
-                var needThumbnail = list.Where(x => String.IsNullOrEmpty(x.ThumbnailUrl) && x.UniverseId > 0).ToList();
+                while (true)
+                {
+                    // Let the visible window settle so one batch covers all cards on screen.
+                    await Task.Delay(60).ConfigureAwait(false);
+
+                    List<ExperienceViewModel> batch;
+
+                    lock (EnrichmentLock)
+                    {
+                        if (EnrichmentQueue.Count == 0)
+                        {
+                            _enrichmentWorkerRunning = false;
+                            return;
+                        }
+
+                        int count = Math.Min(20, EnrichmentQueue.Count);
+                        batch = EnrichmentQueue.GetRange(0, count);
+                        EnrichmentQueue.RemoveRange(0, count);
+
+                        foreach (var item in batch)
+                            item._enrichmentQueued = false;
+                    }
+
+                    var wanted = batch.Where(x => x.HasActiveView && x.UniverseId > 0).ToList();
+
+                    if (wanted.Count == 0)
+                        continue;
+
+                    await FetchImageUrlsAsync(wanted, CancellationToken.None).ConfigureAwait(false);
+
+                    var dispatcher = System.Windows.Application.Current?.Dispatcher;
+
+                    if (dispatcher is null)
+                        continue;
+
+                    _ = dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        foreach (var item in wanted)
+                        {
+                            if (item.HasActiveView)
+                                item.BeginLoadImage();
+                        }
+                    }));
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Image enrichment worker failed: {ex.Message}");
+
+                lock (EnrichmentLock)
+                {
+                    foreach (var item in EnrichmentQueue)
+                        item._enrichmentQueued = false;
+
+                    EnrichmentQueue.Clear();
+                    _enrichmentWorkerRunning = false;
+                }
+            }
+        }
+
+        private static async Task FetchImageUrlsAsync(IReadOnlyList<ExperienceViewModel> items, CancellationToken token)
+        {
+            if (items.Count == 0)
+                return;
+
+            try
+            {
+                var needThumbnail = items.Where(x => String.IsNullOrEmpty(x.ThumbnailUrl) && x.UniverseId > 0).ToList();
 
                 if (needThumbnail.Count > 0)
                 {
@@ -311,7 +501,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                     }
                 }
 
-                var needIcon = list.Where(x => String.IsNullOrEmpty(x.IconUrl) && x.UniverseId > 0).ToList();
+                var needIcon = items.Where(x => String.IsNullOrEmpty(x.IconUrl) && x.UniverseId > 0).ToList();
 
                 if (needIcon.Count > 0)
                 {
@@ -332,9 +522,6 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Image enrichment failed: {ex.Message}");
             }
-
-            foreach (var item in list)
-                item.BeginLoadImage();
         }
 
         public void BeginLoadImage()
@@ -344,19 +531,30 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
             string? url = !String.IsNullOrEmpty(ThumbnailUrl) ? ThumbnailUrl : (!String.IsNullOrEmpty(IconUrl) ? IconUrl : null);
 
-            if (!RobloxApi.IsHttpUrl(url))
+            if (!RobloxApi.IsTrustedImageUrl(url))
+                return;
+
+            Dispatcher? dispatcher = System.Windows.Application.Current?.Dispatcher;
+
+            if (dispatcher is null)
                 return;
 
             _imageRequested = true;
             int version = ++_imageVersion;
-            int decodeWidth = !String.IsNullOrEmpty(ThumbnailUrl) ? 480 : 256;
-            Dispatcher? dispatcher = System.Windows.Application.Current?.Dispatcher;
+            bool lowEnd = App.Settings.Prop.LowEndMode;
+            int decodeWidth = !String.IsNullOrEmpty(ThumbnailUrl) ? (lowEnd ? 320 : 480) : (lowEnd ? 128 : 256);
+
+            _imageCts?.Cancel();
+            _imageCts = null;
+
+            var cts = new CancellationTokenSource();
+            _imageCts = cts;
 
             _ = Task.Run(async () =>
             {
-                var bitmap = await ImageLoader.LoadAsync(url, decodeWidth).ConfigureAwait(false);
+                var bitmap = await ImageLoader.LoadAsync(url, decodeWidth, cts.Token).ConfigureAwait(false);
 
-                if (bitmap is null || dispatcher is null)
+                if (cts.IsCancellationRequested)
                     return;
 
                 _ = dispatcher.BeginInvoke(new Action(() =>
@@ -364,7 +562,10 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                     if (version != _imageVersion)
                         return;
 
-                    Image = bitmap;
+                    _imageRequested = false;
+
+                    if (bitmap is not null)
+                        Image = bitmap;
                 }));
             });
         }
@@ -398,6 +599,47 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             OnPropertyChanged(nameof(HasLastPlayed));
 
             MainWindow.Current?.ShowToast($"Launching {Name}", App.Settings.Prop.ShowLaunchProgress ? "Roblox is starting." : "");
+        }
+
+        private void ToggleVote(int vote)
+        {
+            if (UniverseId <= 0 || vote == 0)
+                return;
+
+            try
+            {
+                var votes = App.State.Prop.Votes;
+
+                if (votes is null)
+                {
+                    votes = new Dictionary<long, int>();
+                    App.State.Prop.Votes = votes;
+                }
+
+                int next = UserVote == vote ? 0 : vote;
+
+                if (next == 0)
+                    votes.Remove(UniverseId);
+                else
+                    votes[UniverseId] = next;
+
+                App.State.Save();
+
+                OnPropertyChanged(nameof(UserVote));
+                OnPropertyChanged(nameof(IsLiked));
+                OnPropertyChanged(nameof(IsDisliked));
+                OnPropertyChanged(nameof(LikeButtonText));
+                OnPropertyChanged(nameof(DislikeButtonText));
+                OnPropertyChanged(nameof(VotesText));
+
+                string message = next == 1 ? "Liked" : next == -1 ? "Disliked" : "Vote removed";
+                MainWindow.Current?.ShowToast(message, Name);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to save vote: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+            }
         }
 
         private void ToggleFavorite()

@@ -11,6 +11,9 @@ namespace Bloxstrap.Services
         private readonly JsonManager<LibraryState> _manager = new("Library");
         private bool _loaded;
 
+        /// <summary>Increases on every library change. Pages use it to skip needless rebuilds.</summary>
+        public int Version { get; private set; }
+
         /// <summary>
         /// Raised after any change to the library (add, remove, favorite, play).
         /// </summary>
@@ -182,6 +185,7 @@ namespace Bloxstrap.Services
 
         private void RaiseChanged()
         {
+            Version++;
             Changed?.Invoke();
         }
     }

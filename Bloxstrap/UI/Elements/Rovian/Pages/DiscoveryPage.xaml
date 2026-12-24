@@ -49,28 +49,32 @@
 
         <!--  Content  -->
         <Grid Grid.Row="1">
-            <ScrollViewer
-                x:Name="ItemsScroller"
-                HorizontalScrollBarVisibility="Disabled"
-                VerticalScrollBarVisibility="Auto"
-                Visibility="Collapsed">
-                <StackPanel Margin="0,8,0,24">
-                    <ItemsControl
-                        x:Name="ItemsList"
-                        ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
-                        ItemsPanel="{StaticResource RovianWrapCardsPanel}" />
-                    <ui:Button
-                        x:Name="LoadMoreButton"
-                        Margin="0,4,0,0"
-                        HorizontalAlignment="Center"
-                        Click="LoadMore_Click"
-                        Content="Load more"
-                        Visibility="Collapsed" />
-                </StackPanel>
-            </ScrollViewer>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ItemsControl
+                x:Name="ItemsList"
+                Grid.Row="0"
+                Margin="0,8,0,8"
+                ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                ItemsPanel="{StaticResource RovianVirtualizingWrapCardsPanel}"
+                Style="{StaticResource RovianCardsItemsControl}"
+                Visibility="Collapsed" />
+
+            <ui:Button
+                x:Name="LoadMoreButton"
+                Grid.Row="1"
+                Margin="0,4,0,0"
+                HorizontalAlignment="Center"
+                Click="LoadMore_Click"
+                Content="Load more"
+                Visibility="Collapsed" />
 
             <StackPanel
                 x:Name="LoadingPanel"
+                Grid.Row="0"
                 Margin="0,40,0,0"
                 HorizontalAlignment="Center"
                 Visibility="Collapsed">
@@ -83,6 +87,7 @@
 
             <Border
                 x:Name="ErrorPanel"
+                Grid.Row="0"
                 Padding="20,18"
                 VerticalAlignment="Top"
                 Style="{StaticResource RovianCard}"
@@ -117,6 +122,7 @@
 
             <Border
                 x:Name="EmptyPanel"
+                Grid.Row="0"
                 Padding="20,18"
                 VerticalAlignment="Top"
                 Style="{StaticResource RovianCard}"

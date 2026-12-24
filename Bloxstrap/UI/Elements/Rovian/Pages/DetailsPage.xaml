@@ -72,6 +72,30 @@
                     <ui:Button
                         Margin="8,0,0,0"
                         Padding="8,6"
+                        AutomationProperties.Name="{Binding LikeButtonText}"
+                        Command="{Binding LikeCommand}"
+                        ToolTip="{Binding LikeButtonText}">
+                        <ui:SymbolIcon
+                            Filled="{Binding IsLiked}"
+                            FontSize="16"
+                            Style="{StaticResource RovianLikeIcon}"
+                            Symbol="ThumbLike24" />
+                    </ui:Button>
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Padding="8,6"
+                        AutomationProperties.Name="{Binding DislikeButtonText}"
+                        Command="{Binding DislikeCommand}"
+                        ToolTip="{Binding DislikeButtonText}">
+                        <ui:SymbolIcon
+                            Filled="{Binding IsDisliked}"
+                            FontSize="16"
+                            Style="{StaticResource RovianDislikeIcon}"
+                            Symbol="ThumbDislike24" />
+                    </ui:Button>
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Padding="8,6"
                         AutomationProperties.Name="{Binding FavoriteButtonText}"
                         Command="{Binding ToggleFavoriteCommand}"
                         ToolTip="{Binding FavoriteButtonText}">
