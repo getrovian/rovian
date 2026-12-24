@@ -1,0 +1,312 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:rovvm="clr-namespace:Bloxstrap.UI.ViewModels.Rovian"
+    xmlns:conv="clr-namespace:Bloxstrap.UI.Converters">
+
+    <BooleanToVisibilityConverter x:Key="RovianBoolToVisibility" />
+    <conv:InverseBooleanToVisibilityConverter x:Key="RovianInverseBoolToVisibility" />
+
+    <!--  Typography  -->
+    <Style x:Key="RovianSectionTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="RovianMutedText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="RovianCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <!--  Sidebar navigation button  -->
+    <Style x:Key="RovianNavButton" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Margin" Value="0,2,0,2" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border
+                        x:Name="Root"
+                        Background="Transparent"
+                        CornerRadius="6"
+                        Padding="12,0">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Discovery category pill  -->
+    <Style x:Key="RovianPillButton" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border
+                        x:Name="Root"
+                        Background="{DynamicResource ControlFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="15"
+                        Padding="14,6">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Card hover area: opens the details page  -->
+    <Style x:Key="RovianCardImageButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Scrim" Background="#66000000" Opacity="0" />
+                        <ui:SymbolIcon
+                            x:Name="Hint"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Filled="False"
+                            FontSize="26"
+                            Foreground="White"
+                            Opacity="0"
+                            Symbol="Eye24" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Scrim" Property="Opacity" Value="1" />
+                            <Setter TargetName="Hint" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Primary play button shown on each card  -->
+    <Style x:Key="RovianCardPlayButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Root"
+                        Background="{DynamicResource SystemAccentColorSecondaryBrush}"
+                        CornerRadius="6"
+                        Padding="12,6">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.88" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Small round icon button drawn over card images  -->
+    <Style x:Key="RovianCardIconButton" TargetType="Button">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border
+                        x:Name="Root"
+                        Background="#80000000"
+                        CornerRadius="14">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="#B3000000" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ItemsPanelTemplate x:Key="RovianHorizontalCardsPanel">
+        <StackPanel Orientation="Horizontal" />
+    </ItemsPanelTemplate>
+
+    <ItemsPanelTemplate x:Key="RovianWrapCardsPanel">
+        <WrapPanel Orientation="Horizontal" />
+    </ItemsPanelTemplate>
+
+    <!--  Reusable experience card  -->
+    <DataTemplate x:Key="RovianExperienceCardTemplate" DataType="{x:Type rovvm:ExperienceViewModel}">
+        <Border
+            Width="236"
+            Margin="0,0,16,16"
+            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            ClipToBounds="True">
+            <StackPanel>
+                <Grid Height="133">
+                    <Border Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                    <ui:SymbolIcon
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="28"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                        IsHitTestVisible="False"
+                        Symbol="Games24" />
+                    <Image
+                        IsHitTestVisible="False"
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="{Binding Image}"
+                        Stretch="UniformToFill" />
+
+                    <Button
+                        AutomationProperties.Name="View details"
+                        Command="{Binding DetailsCommand}"
+                        Style="{StaticResource RovianCardImageButton}"
+                        ToolTip="View details" />
+
+                    <!--  Add to library, shown when the experience is not in the library  -->
+                    <Button
+                        Margin="8"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        AutomationProperties.Name="Add to library"
+                        Command="{Binding AddToLibraryCommand}"
+                        Style="{StaticResource RovianCardIconButton}"
+                        ToolTip="Add to library"
+                        Visibility="{Binding IsInLibrary, Converter={StaticResource RovianInverseBoolToVisibility}}">
+                        <ui:SymbolIcon Filled="False" FontSize="14" Symbol="Add24" />
+                    </Button>
+
+                    <!--  Remove from library, shown when the experience is in the library  -->
+                    <Button
+                        Margin="8"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        AutomationProperties.Name="Remove from library"
+                        Command="{Binding RemoveCommand}"
+                        Style="{StaticResource RovianCardIconButton}"
+                        ToolTip="Remove from library"
+                        Visibility="{Binding IsInLibrary, Converter={StaticResource RovianBoolToVisibility}}">
+                        <ui:SymbolIcon Filled="False" FontSize="14" Symbol="Delete24" />
+                    </Button>
+
+                    <Button
+                        Margin="8"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        AutomationProperties.Name="Play"
+                        Command="{Binding PlayCommand}"
+                        Style="{StaticResource RovianCardPlayButton}"
+                        ToolTip="Play">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Filled="False" FontSize="13" Symbol="Play24" />
+                            <TextBlock Margin="4,0,0,0" Text="Play" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button
+                        Margin="8"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        AutomationProperties.Name="{Binding FavoriteButtonText}"
+                        Command="{Binding ToggleFavoriteCommand}"
+                        Style="{StaticResource RovianCardIconButton}"
+                        ToolTip="{Binding FavoriteButtonText}">
+                        <ui:SymbolIcon Filled="{Binding IsFavorite}" FontSize="14" Symbol="Star24">
+                            <ui:SymbolIcon.Style>
+                                <Style BasedOn="{StaticResource {x:Type ui:SymbolIcon}}" TargetType="ui:SymbolIcon">
+                                    <Setter Property="Foreground" Value="White" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                                            <Setter Property="Foreground" Value="#FFD54A" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                    </Button>
+                </Grid>
+
+                <StackPanel Margin="12,10,12,12">
+                    <TextBlock
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="{Binding Name}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                        Text="{Binding SubtitleText}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                        Text="{Binding LastPlayedText}"
+                        Visibility="{Binding HasLastPlayed, Converter={StaticResource RovianBoolToVisibility}}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+</ResourceDictionary>

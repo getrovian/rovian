@@ -7,5 +7,7 @@
         public bool ForceReinstall { get; set; } = false;
 
         public WindowState SettingsWindow { get; set; } = new();
+
+        public WindowState MainWindow { get; set; } = new();
     }
 }

@@ -1563,9 +1563,13 @@ namespace Bloxstrap
                     {
                         App.SendStat("packageDownloadState", "httpFail");
 
+                        string downloadReason = StaticContent.HasWebsite
+                            ? String.Format(Strings.Dialog_Connectivity_UnableToDownloadReason, $"[{StaticContent.HelpURL}]({StaticContent.HelpURL})")
+                            : "Roblox cannot be downloaded at this time. Please try again later.";
+
                         Frontend.ShowConnectivityDialog(
                             Strings.Dialog_Connectivity_UnableToDownload,
-                            String.Format(Strings.Dialog_Connectivity_UnableToDownloadReason, "[https://corestrap.app/wiki/help/corestrap-cannot-download-roblox/](https://corestrap.app/wiki/help/corestrap-cannot-download-roblox/)"),
+                            downloadReason,
                             MessageBoxImage.Error,
                             ex
                         );

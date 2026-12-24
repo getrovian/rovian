@@ -1,0 +1,73 @@
+<base:WpfUiWindow
+    x:Class="Bloxstrap.UI.Elements.Rovian.AddExperienceDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Add experience"
+    Width="480"
+    MinHeight="190"
+    Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+    ExtendsContentIntoTitleBar="True"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar
+            Grid.Row="0"
+            Padding="8"
+            CanMaximize="False"
+            ShowMaximize="False"
+            ShowMinimize="False"
+            Title="Add experience" />
+
+        <StackPanel Grid.Row="1" Margin="20,8,20,14">
+            <TextBlock
+                Style="{StaticResource RovianMutedText}"
+                Text="Paste a Roblox experience link or enter its place ID. Rovian looks up the experience on Roblox and saves it to your library." />
+            <ui:TextBox
+                x:Name="InputBox"
+                Margin="0,12,0,0"
+                AutomationProperties.Name="Experience link or ID"
+                Icon="Globe24"
+                PlaceholderText="https://www.roblox.com/games/… or place ID" />
+            <TextBlock
+                x:Name="StatusText"
+                Margin="0,10,0,0"
+                FontSize="13"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="2"
+            Padding="20,12"
+            Background="{ui:ThemeResource SolidBackgroundFillColorSecondaryBrush}"
+            CornerRadius="0,0,8,8">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <ui:Button
+                    MinWidth="96"
+                    Click="Cancel_Click"
+                    Content="Cancel"
+                    IsCancel="True" />
+                <ui:Button
+                    x:Name="AddButton"
+                    MinWidth="120"
+                    Margin="10,0,0,0"
+                    Appearance="Primary"
+                    Click="Add_Click"
+                    Content="Add to library"
+                    IsDefault="True" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</base:WpfUiWindow>

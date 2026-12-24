@@ -1,0 +1,198 @@
+<base:WpfUiWindow
+    x:Class="Bloxstrap.UI.Elements.Rovian.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Rovian"
+    Width="1180"
+    Height="760"
+    MinWidth="940"
+    MinHeight="600"
+    Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+    Closing="Window_Closing"
+    ExtendsContentIntoTitleBar="True"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar
+            x:Name="RootTitleBar"
+            Grid.Row="0"
+            Padding="8"
+            ForceShutdown="False"
+            Icon="pack://application:,,,/App.ico"
+            MinimizeToTray="False"
+            Title="Rovian"
+            UseSnapLayout="True" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  Sidebar  -->
+            <Border
+                Grid.Column="0"
+                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,1,1,0">
+                <DockPanel Margin="12,18,12,12">
+                    <StackPanel Margin="8,0,8,22" DockPanel.Dock="Top">
+                        <TextBlock
+                            FontSize="22"
+                            FontWeight="Bold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="ROVIAN" />
+                        <TextBlock
+                            Margin="1,0,0,0"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                            Text="Roblox launcher" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <Border
+                            Height="1"
+                            Margin="4,8,4,10"
+                            Background="{DynamicResource CardStrokeColorDefaultBrush}" />
+                        <RadioButton
+                            x:Name="NavSettings"
+                            AutomationProperties.Name="Settings"
+                            GroupName="MainNav"
+                            Style="{StaticResource RovianNavButton}"
+                            Tag="settings"
+                            Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Filled="False"
+                                    FontSize="18"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                    Symbol="Settings24" />
+                                <TextBlock
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Text="Settings" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <StackPanel>
+                        <RadioButton
+                            x:Name="NavHome"
+                            AutomationProperties.Name="Home"
+                            GroupName="MainNav"
+                            Style="{StaticResource RovianNavButton}"
+                            Tag="home"
+                            Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Filled="False"
+                                    FontSize="18"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                    Symbol="Home24" />
+                                <TextBlock
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Text="Home" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="NavLibrary"
+                            AutomationProperties.Name="Library"
+                            GroupName="MainNav"
+                            Style="{StaticResource RovianNavButton}"
+                            Tag="library"
+                            Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Filled="False"
+                                    FontSize="18"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                    Symbol="Library24" />
+                                <TextBlock
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Text="Library" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="NavDiscovery"
+                            AutomationProperties.Name="Discovery"
+                            GroupName="MainNav"
+                            Style="{StaticResource RovianNavButton}"
+                            Tag="discovery"
+                            Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon
+                                    Filled="False"
+                                    FontSize="18"
+                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                    Symbol="BookCompass24" />
+                                <TextBlock
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Text="Discovery" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!--  Main content  -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="28,18,28,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        x:Name="PageTitle"
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        FontSize="24"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Home"
+                        TextTrimming="CharacterEllipsis" />
+
+                    <ui:TextBox
+                        x:Name="SearchBox"
+                        Grid.Column="1"
+                        AutomationProperties.Name="Search experiences"
+                        Width="300"
+                        VerticalAlignment="Center"
+                        Icon="Search24"
+                        KeyDown="SearchBox_KeyDown"
+                        PlaceholderText="Search experiences" />
+                </Grid>
+
+                <ContentControl
+                    x:Name="PageHost"
+                    Grid.Row="1"
+                    Margin="28,0,28,0"
+                    Focusable="False" />
+            </Grid>
+        </Grid>
+
+        <ui:Snackbar
+            x:Name="Toast"
+            Grid.RowSpan="2"
+            Margin="220,0,40,24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Panel.ZIndex="10"
+            Timeout="3000" />
+    </Grid>
+</base:WpfUiWindow>

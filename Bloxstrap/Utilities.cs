@@ -7,6 +7,9 @@ namespace Bloxstrap
     {
         public static void ShellExecute(string website)
         {
+            if (String.IsNullOrWhiteSpace(website))
+                return;
+
             try
             {
                 Process.Start(new ProcessStartInfo 

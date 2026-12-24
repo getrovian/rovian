@@ -1,5 +1,6 @@
 ﻿using Bloxstrap.UI.ViewModels.About;
 
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
 
@@ -26,6 +27,9 @@ namespace Bloxstrap.UI.Elements.About.Pages
             WikiLink.NavigateUri = StaticContent.HelpURL;
             IssuesLink.NavigateUri = $"https://github.com/{App.ProjectRepository}/issues";
             DiscordLink.NavigateUri = StaticContent.DiscordURL;
+
+            if (!StaticContent.HasWebsite)
+                WikiLink.Visibility = Visibility.Collapsed;
         }
 
         private void UiPage_KeyDown(object sender, KeyEventArgs e)

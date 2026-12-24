@@ -172,24 +172,31 @@ namespace Bloxstrap
 
         public static void LaunchSettings()
         {
-            const string LOG_IDENT = "LaunchHandler::LaunchSettings";
+            LaunchRovian("settings");
+        }
 
-            using var interlock = new InterProcessLock("Settings");
+        /// <summary>
+        /// Opens the Rovian launcher window. Only one launcher window runs at a time.
+        /// </summary>
+        public static void LaunchRovian(string startPage = "home")
+        {
+            const string LOG_IDENT = "LaunchHandler::LaunchRovian";
+
+            using var interlock = new InterProcessLock("RovianMain");
 
             if (interlock.IsAcquired)
             {
-                bool showAlreadyRunningWarning = Process.GetProcessesByName(App.ProjectName).Length > 1;
-
-                var window = new UI.Elements.Settings.MainWindow(showAlreadyRunningWarning);
+                App.Logger.WriteLine(LOG_IDENT, $"Opening Rovian launcher ({startPage})");
 
                 // typically we'd use Show(), but we need to block to ensure IPL stays in scope
+                var window = new UI.Elements.Rovian.MainWindow(startPage);
                 window.ShowDialog();
             }
             else
             {
-                App.Logger.WriteLine(LOG_IDENT, "Found an already existing menu window");
+                App.Logger.WriteLine(LOG_IDENT, "Found an already existing Rovian window");
 
-                var process = Utilities.GetProcessesSafe().Where(x => x.MainWindowTitle == Strings.Menu_Title).FirstOrDefault();
+                var process = Utilities.GetProcessesSafe().Where(x => x.MainWindowTitle == "Rovian").FirstOrDefault();
 
                 if (process is not null)
                     PInvoke.SetForegroundWindow((HWND)process.MainWindowHandle);
@@ -200,10 +207,7 @@ namespace Bloxstrap
 
         public static void LaunchMenu()
         {
-            var dialog = new LaunchMenuDialog();
-            dialog.ShowDialog();
-
-            ProcessNextAction(dialog.CloseAction);
+            LaunchRovian();
         }
 
         public static void LaunchRoblox(LaunchMode launchMode)
