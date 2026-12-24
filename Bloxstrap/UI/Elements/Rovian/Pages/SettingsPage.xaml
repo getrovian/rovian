@@ -98,6 +98,62 @@
                 </Grid>
             </Border>
 
+            <!--  Home and library  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Home and library" />
+            <controls:OptionControl
+                Description="Show the trending experiences row on the Home page."
+                Header="Show Discovery on Home">
+                <ui:ToggleSwitch IsChecked="{Binding ShowHomeDiscovery, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Default library order" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Choose how the Library page sorts your experiences when you open it." />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <RadioButton
+                            x:Name="LibrarySortAdded"
+                            GroupName="RovianLibrarySort"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="added"
+                            Checked="LibrarySort_Checked"
+                            Content="Recently added" />
+                        <RadioButton
+                            x:Name="LibrarySortPlayed"
+                            GroupName="RovianLibrarySort"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="played"
+                            Checked="LibrarySort_Checked"
+                            Content="Recently played" />
+                        <RadioButton
+                            x:Name="LibrarySortName"
+                            GroupName="RovianLibrarySort"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="name"
+                            Checked="LibrarySort_Checked"
+                            Content="Name A–Z" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!--  Startup  -->
             <TextBlock
                 Margin="0,20,0,4"
@@ -215,9 +271,15 @@
             </controls:OptionControl>
 
             <controls:OptionControl
-                Description="Show Rovian in Discord while you use the launcher, and the game you are playing. Needs a Discord application ID below. Save to apply."
+                Description="Show the game you are playing on your Discord profile. Needs a Discord application ID below. Save to apply."
                 Header="Discord Rich Presence">
                 <ui:ToggleSwitch IsChecked="{Binding UseDiscordRichPresence, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Show Rovian in Discord while the launcher window is open. Save to apply."
+                Header="Show Rovian in Discord">
+                <ui:ToggleSwitch IsChecked="{Binding UseLauncherPresence, Mode=TwoWay}" />
             </controls:OptionControl>
 
             <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">

@@ -24,6 +24,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             LoadThemeSelection();
             LoadStartPageSelection();
+            LoadLibrarySortSelection();
 
             _ready = true;
         }
@@ -33,6 +34,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             _viewModel.Refresh();
             LoadThemeSelection();
             LoadStartPageSelection();
+            LoadLibrarySortSelection();
 
             return Task.CompletedTask;
         }
@@ -72,6 +74,30 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
 
             App.Settings.Prop.StartPage = name;
+        }
+
+        private void LoadLibrarySortSelection()
+        {
+            _ready = false;
+
+            string sort = App.Settings.Prop.LibrarySort;
+
+            LibrarySortAdded.IsChecked = sort == "added" || (sort != "played" && sort != "name");
+            LibrarySortPlayed.IsChecked = sort == "played";
+            LibrarySortName.IsChecked = sort == "name";
+
+            _ready = true;
+        }
+
+        private void LibrarySort_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_ready || sender is not RadioButton button || button.Tag is not string sort)
+                return;
+
+            if (sort is not ("added" or "played" or "name"))
+                return;
+
+            App.Settings.Prop.LibrarySort = sort;
         }
 
         private void Theme_Checked(object sender, RoutedEventArgs e)
@@ -135,6 +161,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             _viewModel.Refresh();
             LoadThemeSelection();
             LoadStartPageSelection();
+            LoadLibrarySortSelection();
         }
     }
 }

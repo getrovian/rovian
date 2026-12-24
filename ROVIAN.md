@@ -49,7 +49,9 @@ opened inside the Rovian window.
   library if needed, updates its metadata and sets `LastPlayedAt`.
 - `Settings.json` gains Rovian options: `StartWithWindows`, `ShowLaunchProgress`,
   `LowEndMode`, `StartPage` (home, library or discovery, used when the launcher
-  opens) and `AlwaysOnTop`. Low-end mode adds 9 cards per batch instead of 18, lowers
+  opens), `AlwaysOnTop`, `ShowHomeDiscovery` (Home trending row),
+  `LibrarySort` (added, played or name) and `UseLauncherPresence`. Low-end mode
+  adds 9 cards per batch instead of 18, lowers
   the image cache to 8 MB / 24 images, decodes images at a smaller size and turns
   off page transitions. All other options are the existing Corestrap settings.
   The settings page also has a button to clear the in-memory image cache.
@@ -139,6 +141,11 @@ button. No discovery data is fabricated.
 - `AddExperienceDialog.ParsePlaceId` accepts a numeric place ID, a link on
   `roblox.com` or a subdomain (path `/games/<id>` or `placeId=` query), or a
   `roblox://` link. Other hosts and schemes are rejected.
+- Self-updates only download from HTTPS GitHub hosts
+  (`Utilities.IsTrustedGitHubDownloadUrl`). The asset name must be a plain `.exe`
+  file name. The downloaded file must match the release asset size and, when
+  GitHub publishes it, its SHA-256 digest. Roblox package downloads already
+  check their MD5 hash in the bootstrapper.
 - Home, Library and Discovery skip rebuilding their lists when the data did not
   change (`LibraryService.Version`), so switching tabs keeps the scroll position
   and does less work.

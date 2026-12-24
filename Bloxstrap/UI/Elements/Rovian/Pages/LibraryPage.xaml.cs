@@ -21,6 +21,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         private readonly ScrollViewer? _scroller;
 
         private string _sort = "added";
+        private string _settingsSort = "added";
         private int _loadedVersion = -1;
         private bool _ready;
         private bool _refreshInProgress;
@@ -41,11 +42,37 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             _ready = true;
 
+            _settingsSort = NormalizeSort(App.Settings.Prop.LibrarySort);
+            _sort = _settingsSort;
+            SelectSort(_sort);
+
             App.Library.Changed += OnLibraryChanged;
+        }
+
+        private static string NormalizeSort(string? sort)
+        {
+            return sort is "added" or "played" or "name" ? sort : "added";
+        }
+
+        private void SelectSort(string sort)
+        {
+            SortAdded.IsChecked = sort == "added";
+            SortPlayed.IsChecked = sort == "played";
+            SortName.IsChecked = sort == "name";
         }
 
         public Task RefreshAsync()
         {
+            string settingsSort = NormalizeSort(App.Settings.Prop.LibrarySort);
+
+            if (settingsSort != _settingsSort)
+            {
+                _settingsSort = settingsSort;
+                _sort = settingsSort;
+                SelectSort(settingsSort);
+                ApplyFilter();
+            }
+
             if (_loadedVersion != App.Library.Version)
                 Reload();
 

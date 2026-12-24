@@ -39,7 +39,16 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (_libraryVersion != App.Library.Version)
                 RefreshLibrary();
 
-            _ = LoadDiscoveryAsync(false);
+            if (App.Settings.Prop.ShowHomeDiscovery)
+            {
+                DiscoverSection.Visibility = Visibility.Visible;
+                _ = LoadDiscoveryAsync(false);
+            }
+            else
+            {
+                DiscoverSection.Visibility = Visibility.Collapsed;
+            }
+
             return Task.CompletedTask;
         }
 

@@ -33,6 +33,26 @@ namespace Bloxstrap
             }
         }
 
+        private static readonly string[] TrustedGitHubDownloadHosts =
+        {
+            "github.com",
+            "api.github.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+        };
+
+        /// <summary>True for an HTTPS download link on a GitHub host.</summary>
+        public static bool IsTrustedGitHubDownloadUrl(string? url)
+        {
+            if (String.IsNullOrWhiteSpace(url))
+                return false;
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) || uri.Scheme != Uri.UriSchemeHttps)
+                return false;
+
+            return TrustedGitHubDownloadHosts.Contains(uri.Host, StringComparer.OrdinalIgnoreCase);
+        }
+
         public static Version GetVersionFromString(string version)
         {
             if (version.StartsWith('v'))

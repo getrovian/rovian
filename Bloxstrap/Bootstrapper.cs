@@ -779,7 +779,7 @@ namespace Bloxstrap
 #if !DEBUG_UPDATER
             var releaseInfo = await App.GetLatestRelease();
 
-            if (releaseInfo is null)
+            if (releaseInfo is null || releaseInfo.Assets is null || releaseInfo.Assets.Count == 0)
                 return false;
 
             var versionComparison = Utilities.CompareVersions(App.Version, releaseInfo.TagName);
@@ -810,9 +810,24 @@ namespace Bloxstrap
 
                 File.Copy(Paths.Process, downloadLocation, true);
 #else
-                var asset = releaseInfo.Assets![0];
+                var asset = releaseInfo.Assets[0];
 
-                string downloadLocation = Path.Combine(Paths.TempUpdates, asset.Name);
+                // Do not trust the release data blindly. The asset must be a plain
+                // .exe file name and the download must come from GitHub over HTTPS.
+                string assetName = asset.Name ?? "";
+
+                if (String.IsNullOrWhiteSpace(assetName)
+                    || assetName != Path.GetFileName(assetName)
+                    || assetName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                    || !assetName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException("The update asset has an invalid name.");
+                }
+
+                if (!Utilities.IsTrustedGitHubDownloadUrl(asset.BrowserDownloadUrl))
+                    throw new InvalidOperationException("The update download link is not a trusted GitHub link.");
+
+                string downloadLocation = Path.Combine(Paths.TempUpdates, assetName);
 
                 Directory.CreateDirectory(Paths.TempUpdates);
 
@@ -820,10 +835,26 @@ namespace Bloxstrap
                 
                 if (!File.Exists(downloadLocation))
                 {
-                    var response = await App.HttpClient.GetAsync(asset.BrowserDownloadUrl);
+                    using var response = await App.HttpClient.GetAsync(asset.BrowserDownloadUrl);
 
-                    await using var fileStream = new FileStream(downloadLocation, FileMode.OpenOrCreate, FileAccess.Write);
+                    response.EnsureSuccessStatusCode();
+
+                    await using var fileStream = new FileStream(downloadLocation, FileMode.Create, FileAccess.Write);
                     await response.Content.CopyToAsync(fileStream);
+                }
+
+                if (!VerifyUpdateFile(downloadLocation, asset))
+                {
+                    try
+                    {
+                        File.Delete(downloadLocation);
+                    }
+                    catch (Exception deleteEx)
+                    {
+                        App.Logger.WriteLine(LOG_IDENT, $"Could not delete the bad update file: {deleteEx.Message}");
+                    }
+
+                    throw new InvalidOperationException("The downloaded update failed the integrity check.");
                 }
 #endif
 
@@ -866,6 +897,56 @@ namespace Bloxstrap
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Checks the size and, when GitHub publishes one, the SHA-256 digest of a downloaded update.
+        /// </summary>
+        private static bool VerifyUpdateFile(string path, GithubReleaseAsset asset)
+        {
+            const string LOG_IDENT = "Bootstrapper::VerifyUpdateFile";
+
+            var fileInfo = new FileInfo(path);
+
+            if (!fileInfo.Exists || fileInfo.Length <= 0)
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Update file is missing or empty");
+                return false;
+            }
+
+            if (asset.Size > 0 && fileInfo.Length != asset.Size)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Update file size mismatch ({fileInfo.Length} != {asset.Size})");
+                return false;
+            }
+
+            string? digest = asset.Digest;
+
+            if (String.IsNullOrWhiteSpace(digest))
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Update has no published digest, skipping hash check");
+                return true;
+            }
+
+            if (!digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Update digest uses an unsupported algorithm");
+                return false;
+            }
+
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            using var stream = File.OpenRead(path);
+
+            string actual = Convert.ToHexString(sha256.ComputeHash(stream));
+            string expected = digest["sha256:".Length..].Trim();
+
+            if (!String.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Update file SHA-256 hash mismatch");
+                return false;
+            }
+
+            return true;
         }
         #endregion
 

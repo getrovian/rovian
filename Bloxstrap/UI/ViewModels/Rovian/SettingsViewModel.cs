@@ -104,6 +104,32 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             }
         }
 
+        public bool UseLauncherPresence
+        {
+            get => App.Settings.Prop.UseLauncherPresence;
+            set
+            {
+                if (App.Settings.Prop.UseLauncherPresence == value)
+                    return;
+
+                App.Settings.Prop.UseLauncherPresence = value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
+        public bool ShowHomeDiscovery
+        {
+            get => App.Settings.Prop.ShowHomeDiscovery;
+            set
+            {
+                if (App.Settings.Prop.ShowHomeDiscovery == value)
+                    return;
+
+                App.Settings.Prop.ShowHomeDiscovery = value;
+                OnPropertyChanged(String.Empty);
+            }
+        }
+
         public bool ShowDiscordButtons
         {
             get => !App.Settings.Prop.HideRPCButtons;

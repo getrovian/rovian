@@ -29,7 +29,7 @@ namespace Bloxstrap.Integrations
         {
             string appId = (App.Settings.Prop.DiscordAppId ?? "").Trim();
 
-            if (!App.Settings.Prop.UseDiscordRichPresence)
+            if (!App.Settings.Prop.UseDiscordRichPresence || !App.Settings.Prop.UseLauncherPresence)
                 return;
 
             if (String.IsNullOrEmpty(appId) || !ulong.TryParse(appId, out _))

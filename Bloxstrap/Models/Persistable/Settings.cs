@@ -29,6 +29,9 @@ namespace Bloxstrap.Models.Persistable
         public bool ShowLaunchProgress { get; set; } = true;
         public bool LowEndMode { get; set; } = false;
         public string DiscordAppId { get; set; } = "";
+        public bool UseLauncherPresence { get; set; } = true;
+        public bool ShowHomeDiscovery { get; set; } = true;
+        public string LibrarySort { get; set; } = "added";
         public string StartPage { get; set; } = "home";
         public bool AlwaysOnTop { get; set; } = false;
 
