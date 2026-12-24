@@ -4,7 +4,7 @@ namespace Bloxstrap.Extensions
 {
     static class CustomThemeTemplateEx
     {
-        const string EXAMPLES_URL = "https://github.com/selvoxel/custom-bootstrapper-examples";
+        const string EXAMPLES_URL = "https://github.com/getrovian/rovian";
 
         public static string GetFileName(this CustomThemeTemplate template)
         {

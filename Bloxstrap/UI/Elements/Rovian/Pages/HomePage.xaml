@@ -1,0 +1,162 @@
+<UserControl
+    x:Class="Bloxstrap.UI.Elements.Rovian.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,24">
+
+            <!--  Empty library state  -->
+            <Border
+                x:Name="EmptyLibraryPanel"
+                Margin="0,4,0,0"
+                Padding="24"
+                Style="{StaticResource RovianCard}"
+                Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="18"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Your library is empty" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Find experiences in Discovery, or add one with a Roblox link or ID. Experiences you launch from Rovian are saved here automatically." />
+                    <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+                        <ui:Button
+                            Appearance="Primary"
+                            Click="BrowseDiscovery_Click"
+                            Content="Browse discovery" />
+                        <ui:Button
+                            Margin="10,0,0,0"
+                            Click="AddExperience_Click"
+                            Content="Add experience" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!--  Library sections  -->
+            <StackPanel x:Name="LibrarySections" Visibility="Collapsed">
+
+                <!--  Recently played  -->
+                <StackPanel x:Name="RecentSection" Margin="0,4,0,0">
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Recently played" />
+                    <TextBlock
+                        x:Name="RecentHint"
+                        Margin="0,6,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Experiences you launch will appear here for quick access."
+                        Visibility="Collapsed" />
+                    <ScrollViewer
+                        x:Name="RecentScroller"
+                        Margin="0,12,0,0"
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl
+                            x:Name="RecentList"
+                            ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                            ItemsPanel="{StaticResource RovianHorizontalCardsPanel}" />
+                    </ScrollViewer>
+                </StackPanel>
+
+                <!--  Favorites  -->
+                <StackPanel x:Name="FavoritesSection" Margin="0,16,0,0">
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Favorites" />
+                    <ScrollViewer
+                        Margin="0,12,0,0"
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl
+                            x:Name="FavoritesList"
+                            ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                            ItemsPanel="{StaticResource RovianHorizontalCardsPanel}" />
+                    </ScrollViewer>
+                </StackPanel>
+
+                <!--  Recently added  -->
+                <StackPanel x:Name="AddedSection" Margin="0,16,0,0">
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Recently added" />
+                    <ScrollViewer
+                        Margin="0,12,0,0"
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl
+                            x:Name="AddedList"
+                            ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                            ItemsPanel="{StaticResource RovianHorizontalCardsPanel}" />
+                    </ScrollViewer>
+                </StackPanel>
+
+            </StackPanel>
+
+            <!--  Roblox discovery strip  -->
+            <StackPanel x:Name="DiscoverSection" Margin="0,20,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Discover on Roblox" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Popular experiences from the public Roblox Explore feed." />
+                    </StackPanel>
+                    <ui:Button
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Click="BrowseDiscovery_Click"
+                        Content="Open discovery" />
+                </Grid>
+
+                <ui:ProgressRing
+                    x:Name="DiscoverLoading"
+                    Margin="0,20,0,0"
+                    HorizontalAlignment="Left"
+                    IsIndeterminate="True" />
+
+                <StackPanel
+                    x:Name="DiscoverError"
+                    Margin="0,14,0,0"
+                    Orientation="Horizontal"
+                    Visibility="Collapsed">
+                    <ui:SymbolIcon
+                        Margin="0,1,8,0"
+                        VerticalAlignment="Top"
+                        Filled="False"
+                        FontSize="16"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        Symbol="Warning24" />
+                    <StackPanel>
+                        <TextBlock
+                            x:Name="DiscoverErrorText"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Roblox discovery is not available right now." />
+                        <ui:Button
+                            Margin="0,8,0,0"
+                            Click="RetryDiscover_Click"
+                            Content="Try again" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ScrollViewer
+                    x:Name="DiscoverScroller"
+                    Margin="0,12,0,0"
+                    HorizontalScrollBarVisibility="Auto"
+                    VerticalScrollBarVisibility="Disabled"
+                    Visibility="Collapsed">
+                    <ItemsControl
+                        x:Name="DiscoverList"
+                        ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                        ItemsPanel="{StaticResource RovianHorizontalCardsPanel}" />
+                </ScrollViewer>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

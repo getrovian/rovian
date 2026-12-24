@@ -1,0 +1,139 @@
+<UserControl
+    x:Class="Bloxstrap.UI.Elements.Rovian.Pages.DiscoveryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  Categories and search header  -->
+        <StackPanel Grid.Row="0" Margin="0,4,0,8">
+            <WrapPanel x:Name="CategoriesPanel" />
+
+            <TextBlock
+                x:Name="SortSubtitle"
+                Margin="0,0,0,4"
+                Style="{StaticResource RovianMutedText}"
+                Visibility="Collapsed" />
+
+            <Grid x:Name="SearchHeader" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="SearchTitle"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        x:Name="SearchSubtitle"
+                        Margin="0,2,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Search results from Roblox" />
+                </StackPanel>
+                <ui:Button
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Click="ClearSearch_Click"
+                    Icon="Dismiss24"
+                    Content="Clear search" />
+            </Grid>
+        </StackPanel>
+
+        <!--  Content  -->
+        <Grid Grid.Row="1">
+            <ScrollViewer
+                x:Name="ItemsScroller"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto"
+                Visibility="Collapsed">
+                <StackPanel Margin="0,8,0,24">
+                    <ItemsControl
+                        x:Name="ItemsList"
+                        ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                        ItemsPanel="{StaticResource RovianWrapCardsPanel}" />
+                    <ui:Button
+                        x:Name="LoadMoreButton"
+                        Margin="0,4,0,0"
+                        HorizontalAlignment="Center"
+                        Click="LoadMore_Click"
+                        Content="Load more"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel
+                x:Name="LoadingPanel"
+                Margin="0,40,0,0"
+                HorizontalAlignment="Center"
+                Visibility="Collapsed">
+                <ui:ProgressRing HorizontalAlignment="Center" IsIndeterminate="True" />
+                <TextBlock
+                    Margin="0,12,0,0"
+                    Style="{StaticResource RovianMutedText}"
+                    Text="Loading experiences…" />
+            </StackPanel>
+
+            <Border
+                x:Name="ErrorPanel"
+                Padding="24"
+                VerticalAlignment="Top"
+                Style="{StaticResource RovianCard}"
+                Visibility="Collapsed">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,1,8,0"
+                            VerticalAlignment="Top"
+                            Filled="False"
+                            FontSize="16"
+                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                            Symbol="Warning24" />
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Discovery is not available" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="ErrorText"
+                        Margin="0,6,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Roblox discovery could not be loaded. Check your connection and try again." />
+                    <ui:Button
+                        Margin="0,14,0,0"
+                        Appearance="Primary"
+                        Click="Retry_Click"
+                        Content="Try again" />
+                </StackPanel>
+            </Border>
+
+            <Border
+                x:Name="EmptyPanel"
+                Padding="24"
+                VerticalAlignment="Top"
+                Style="{StaticResource RovianCard}"
+                Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="No experiences found" />
+                    <TextBlock
+                        x:Name="EmptyText"
+                        Margin="0,6,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Try a different search term." />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

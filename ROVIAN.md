@@ -1,0 +1,147 @@
+# Rovian architecture
+
+## Foundation
+
+Rovian uses the Corestrap source tree as its technical foundation. The existing
+project structure, the WPF UI library fork (`wpfui/`), the Roblox bootstrapper
+and download pipeline, the protocol handling, the fast flag manager, the mod
+preset system, Discord Rich Presence and the settings persistence are reused.
+
+The C# namespace `Bloxstrap` is kept on purpose. Renaming it would touch every
+file without changing behaviour. Only user-visible branding, the assembly name
+(`Rovian.exe`), the uninstall registry key and the web/telemetry helpers are
+changed.
+
+## Code layout
+
+| Area | Location |
+| --- | --- |
+| App entry, static services | `Bloxstrap/App.xaml.cs` |
+| Library data model | `Bloxstrap/Models/Persistable/LibraryEntry.cs`, `LibraryState.cs` |
+| Roblox API models | `Bloxstrap/Models/APIs/Roblox/DiscoveryModels.cs` |
+| Library persistence | `Bloxstrap/Services/LibraryService.cs` |
+| Roblox web API access | `Bloxstrap/Services/RobloxApi.cs` |
+| Discovery providers | `Bloxstrap/Services/DiscoveryService.cs` |
+| Experience launch | `Bloxstrap/Services/ExperienceLauncher.cs` |
+| Windows startup entry | `Bloxstrap/Services/StartupService.cs` |
+| Image download cache | `Bloxstrap/UI/Utility/ImageLoader.cs` |
+| Card / details view model | `Bloxstrap/UI/ViewModels/Rovian/ExperienceViewModel.cs` |
+| Settings view model | `Bloxstrap/UI/ViewModels/Rovian/SettingsViewModel.cs` |
+| Launcher window | `Bloxstrap/UI/Elements/Rovian/MainWindow.xaml(.cs)` |
+| Pages | `Bloxstrap/UI/Elements/Rovian/Pages/*` |
+| Add experience dialog | `Bloxstrap/UI/Elements/Rovian/AddExperienceDialog.xaml(.cs)` |
+| Design system | `Bloxstrap/UI/Style/Rovian.xaml` |
+
+The existing Corestrap settings window (`UI/Elements/Settings/MainWindow`) is
+kept and opened from the Rovian settings page as "Advanced settings". It is
+started on its own only when needed and no longer shuts down the app when it is
+opened inside the Rovian window.
+
+## Data and persistence
+
+- `Library.json` holds `LibraryState.Entries`. Each `LibraryEntry` stores the
+  universe ID, place ID, name, creator, description, icon and thumbnail URLs,
+  genre, vote counts, added time, last played time, play count and favorite flag.
+- `LibraryService` is the only writer. It loads lazily (after `Paths.Initialize`),
+  saves after every change and raises `Changed`. Pages listen to `Changed` and
+  reload, so Home and Library stay in sync.
+- Playing an experience calls `RecordPlay`, which adds the experience to the
+  library if needed, updates its metadata and sets `LastPlayedAt`.
+- `Settings.json` gains two Rovian options: `StartWithWindows` and
+  `ShowLaunchProgress`. All other options are the existing Corestrap settings.
+
+## Roblox integration
+
+### Launching
+
+Rovian does not download or install single experiences. It launches the Roblox
+client with the standard deep link:
+
+```
+roblox://experiences/start?placeId=<placeId>
+```
+
+`ExperienceLauncher.Launch` starts a new Rovian process with
+`-player "roblox://experiences/start?placeId=<id>"` (plus `-quiet` when the user
+turns off the launch progress window). That process runs the existing
+Corestrap bootstrapper, which checks for Roblox updates, applies mods and fast
+flags, registers the protocol handlers and passes the launch URI to
+`RobloxPlayerBeta.exe`. If starting the process fails, Rovian falls back to the
+system protocol handler. Invalid IDs and failures are reported with a snackbar.
+
+Because a separate process runs the bootstrapper, the launcher window stays
+open, and the Corestrap single-instance and cancellation logic keeps working.
+
+### Roblox endpoints
+
+These public endpoints were tested against the live service while building
+Rovian:
+
+| Purpose | Endpoint |
+| --- | --- |
+| Place ID to universe ID | `https://apis.roblox.com/universes/v1/places/{placeId}/universe` |
+| Game details | `https://games.roblox.com/v1/games?universeIds=...` |
+| Wide thumbnails | `https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=...&size=768x432&format=Jpeg&isCircular=false&countPerUniverse=1` |
+| Icons | `https://thumbnails.roblox.com/v1/games/icons?universeIds=...&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false` |
+| Explore categories | `https://apis.roblox.com/explore-api/v1/get-sorts?sessionId=...` |
+| Category content | `https://apis.roblox.com/explore-api/v1/get-sort-content?sessionId=...&sortId=...&device=computer` |
+| Search | `https://apis.roblox.com/search-api/omni-search?searchQuery=...&pageToken=...&sessionId=...&pageType=all` |
+
+`RobloxApi` checks the HTTP status, treats missing or invalid JSON as empty
+data and never throws into the UI. Image URLs are validated to be absolute
+http(s) URLs before download, and downloaded content must be an image under
+8 MB. Images are decoded off the UI thread and cached in memory.
+
+### Discovery provider abstraction
+
+`IDiscoveryProvider` defines the contract used by the UI. The shipped
+implementation, `RobloxDiscoveryProvider`, uses the Explore and Search APIs.
+`DiscoveryService` caches category and content results for the session. To use
+a different source later, implement `IDiscoveryProvider` and pass it to
+`new DiscoveryService(...)` in `App.xaml.cs`; no page code needs to change.
+
+If Roblox discovery is unavailable, the pages show an error card with a retry
+button. No discovery data is fabricated.
+
+## Interface
+
+- `MainWindow` hosts a custom title bar, a fixed sidebar (Home, Library,
+  Discovery, Settings), a page title, a global search box and a snackbar.
+- Pages implement `IRefreshablePage` and reload when shown.
+- `ExperienceViewModel` is shared by all pages and cards. The card template
+  (`RovianExperienceCardTemplate` in `UI/Style/Rovian.xaml`) provides details,
+  play, add/remove, favorite and last played display. It uses the same palette
+  and control resources as the rest of the app.
+- The details page shows data already in memory, then refreshes live details
+  from Roblox in the background.
+- Settings changes take effect immediately where safe (theme). Saving writes
+  `Settings.json`, `State.json` and updates the Windows startup registry entry.
+- `AddExperienceDialog` accepts a numeric place ID, a `roblox.com/games/...`
+  link, a games/start link or a `roblox://` URI, resolves it on Roblox and saves
+  it to the library.
+
+## Privacy and removed Corestrap services
+
+- `App.SendStat` and `App.SendLog` are no-ops. Rovian does not upload usage data
+  or logs.
+- The Corestrap newsfeed and hosted web service URLs are no longer used by the
+  launcher. Links point to the Rovian repository (`getrovian/rovian`); update
+  checks therefore find no release until that repository publishes releases.
+- The Rovian website URL is blank for now. Set `StaticContent.WebsiteBase` in
+  `Bloxstrap/StaticContent.cs` when a website exists; all help, privacy policy
+  and download links read from it.
+
+## Known limitations
+
+- Roblox does not allow third parties to install or own individual experiences
+  locally. Rovian only stores references and asks the installed Roblox client
+  to join them. Signing in is still done by Roblox.
+- The actual join into a running game could not be exercised in the test
+  environment, because another Roblox session was active on the test machine.
+  The launch URI format, argument parsing, failure handling and bootstrapper
+  reuse are tested; the live join should be checked once by clicking Play.
+- Rovian's library and discovery do not use the signed-in Roblox account, so
+  per-user data (owned items, recommendations, cloud favorites) is not shown.
+- The Corestrap installer strings and translations were rebranded by text
+  replacement; a few advanced settings descriptions still refer to "Roblox"
+  features exactly as before.

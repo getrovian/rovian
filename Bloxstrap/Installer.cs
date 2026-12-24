@@ -622,10 +622,7 @@ namespace Bloxstrap
                         }
                     }
 
-                    // TODO: translation?
-                    Frontend.ShowMessageBox(
-                        $"As of November 28th 2026, Bloxstrap has been renamed to Corestrap. Read [the news]({StaticContent.WebsiteBase}/newsletter/2026-11-28-bloxstrap-is-now-corestrap) to learn more about the change.",
-                        MessageBoxImage.Information);
+                    // Rovian is built on the Corestrap codebase. No migration notice is shown.
                 }
 
                 App.Settings.Save();

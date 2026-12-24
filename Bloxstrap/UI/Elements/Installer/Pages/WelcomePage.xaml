@@ -10,12 +10,17 @@
       xmlns:resources="clr-namespace:Bloxstrap.Resources"
       xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
       xmlns:enums="clr-namespace:Bloxstrap.Enums"
+      xmlns:app="clr-namespace:Bloxstrap"
       mc:Ignorable="d" 
       d:DataContext="{d:DesignInstance dmodels:WelcomeViewModel, IsDesignTimeCreatable=True}"
       d:DesignHeight="450" d:DesignWidth="800"
       Title="WelcomePage"
       Scrollable="True"
       Loaded="UiPage_Loaded">
+
+    <ui:UiPage.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </ui:UiPage.Resources>
 
     <StackPanel Margin="0,0,14,14">
         <controls:MarkdownTextBlock FontSize="14" MarkdownText="{Binding MainText, Mode=OneWay}" TextWrapping="Wrap" />
@@ -37,7 +42,7 @@
             </Grid.ColumnDefinitions>
             <Image Grid.Column="0" Width="32" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Resources/MessageBox/Warning.png" />
             <TextBlock Grid.Column="1" FontSize="14" Margin="12,0,12,0" Text="{Binding VersionNotice, Mode=OneWay}" TextWrapping="Wrap" />
-            <ui:Button Grid.Column="2" Icon="ArrowDownload16" Content="Download" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://corestrap.app" />
+            <ui:Button Grid.Column="2" Icon="ArrowDownload16" Content="Download" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="{x:Static app:StaticContent.DownloadURL}" Visibility="{Binding Source={x:Static app:StaticContent.HasWebsite}, Converter={StaticResource BoolToVisibility}}" />
         </Grid>
 
         <StackPanel>

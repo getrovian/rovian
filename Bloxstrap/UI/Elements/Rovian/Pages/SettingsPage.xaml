@@ -1,0 +1,194 @@
+<UserControl
+    x:Class="Bloxstrap.UI.Elements.Rovian.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="860"
+            Margin="0,4,20,24"
+            HorizontalAlignment="Left">
+
+            <!--  Roblox installation  -->
+            <Border Padding="20,16" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock
+                            FontSize="16"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Roblox" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="{Binding RobloxStatusText}" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                            Text="{Binding RobloxPathText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ui:Button
+                        Grid.Column="1"
+                        Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        Click="OpenAdvancedSettings_Click"
+                        Icon="Wrench24"
+                        Content="Advanced settings"
+                        ToolTip="Open the Corestrap-derived settings for integrations, mods, fast flags and shortcuts." />
+                </Grid>
+            </Border>
+
+            <!--  Appearance  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Appearance" />
+            <Border Margin="0,8,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Theme" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Choose how Rovian looks. Changes apply immediately and are saved with Save." />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <RadioButton
+                            x:Name="ThemeSystem"
+                            GroupName="RovianTheme"
+                            Style="{StaticResource RovianPillButton}"
+                            Tag="Default"
+                            Checked="Theme_Checked"
+                            Content="System" />
+                        <RadioButton
+                            x:Name="ThemeDark"
+                            GroupName="RovianTheme"
+                            Style="{StaticResource RovianPillButton}"
+                            Tag="Dark"
+                            Checked="Theme_Checked"
+                            Content="Dark" />
+                        <RadioButton
+                            x:Name="ThemeLight"
+                            GroupName="RovianTheme"
+                            Style="{StaticResource RovianPillButton}"
+                            Tag="Light"
+                            Checked="Theme_Checked"
+                            Content="Light" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  Startup  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Startup" />
+            <controls:OptionControl
+                Description="Open Rovian automatically when you sign in to Windows."
+                Header="Start with Windows">
+                <ui:ToggleSwitch IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Check for a newer Rovian release before Roblox starts."
+                Header="Check for Rovian updates">
+                <ui:ToggleSwitch IsChecked="{Binding CheckForUpdates, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <!--  Launch behavior  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Launch behavior" />
+            <controls:OptionControl
+                Description="Show the bootstrapper progress window while Roblox downloads updates and starts. Turn off to launch silently."
+                Header="Show launch progress window">
+                <ui:ToggleSwitch IsChecked="{Binding ShowLaunchProgress, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Ask before launching when another Roblox instance is already running."
+                Header="Confirm launches while Roblox is running">
+                <ui:ToggleSwitch IsChecked="{Binding ConfirmLaunches, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Download Roblox updates in the background so launches are faster."
+                Header="Background Roblox updates">
+                <ui:ToggleSwitch IsChecked="{Binding BackgroundUpdatesEnabled, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <!--  Integrations  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Integrations" />
+            <controls:OptionControl
+                Description="Track Roblox game joins. Needed for Discord Rich Presence and server details."
+                Header="Activity tracking">
+                <ui:ToggleSwitch IsChecked="{Binding EnableActivityTracking, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Show the experience you are playing on your Discord profile."
+                Header="Discord Rich Presence">
+                <ui:ToggleSwitch IsChecked="{Binding UseDiscordRichPresence, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <!--  Application  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Application" />
+            <controls:OptionControl
+                Description="Show developer options in advanced settings, such as custom themes and test mode."
+                Header="Developer mode">
+                <ui:ToggleSwitch IsChecked="{Binding DeveloperMode, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <Border
+                Margin="0,4,0,0"
+                Padding="20,14"
+                Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Settings are stored in Settings.json inside the Rovian install folder." />
+                    <ui:Button
+                        Grid.Column="1"
+                        Padding="24,0"
+                        Appearance="Primary"
+                        Command="{Binding SaveCommand}"
+                        Content="Save" />
+                </Grid>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

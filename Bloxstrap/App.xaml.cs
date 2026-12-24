@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Shell;
@@ -15,19 +15,19 @@ namespace Bloxstrap
     {
         // TODO: move the rest of these to StaticContent.cs at some point
 #if QA_BUILD
-        public const string ProjectName = "Corestrap-QA";
+        public const string ProjectName = "Rovian";
 #else
-        public const string ProjectName = "Corestrap";
+        public const string ProjectName = "Rovian";
 #endif
-        public const string ProjectOwner = "Selvoxel Software";
-        public const string ProjectRepository = "selvoxel/corestrap";
+        public const string ProjectOwner = "Rovian";
+        public const string ProjectRepository = "getrovian/rovian";
 
         public const string RobloxPlayerAppName = "RobloxPlayerBeta";
         public const string RobloxStudioAppName = "RobloxStudioBeta";
 
         // simple shorthand for extremely frequently used and long string - this goes under HKCU
         // old subkey name is kept for compatibility purposes
-        public const string UninstallKey = $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Bloxstrap";
+        public const string UninstallKey = $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Rovian";
 
         public static LaunchSettings LaunchSettings { get; private set; } = null!;
 
@@ -52,6 +52,15 @@ namespace Bloxstrap
         public static readonly Dictionary<string, BaseTask> PendingSettingTasks = new();
 
         public static readonly JsonManager<Settings> Settings = new();
+
+        public static readonly Services.LibraryService Library = new();
+
+        public static readonly Services.DiscoveryService Discovery = new(new Services.RobloxDiscoveryProvider());
+
+        /// <summary>
+        /// Snapshot of the Rovian window used for cross-thread notifications. May be null before the window is created.
+        /// </summary>
+        public static UI.Elements.Rovian.MainWindow? RovianWindow { get; set; }
 
         public static readonly JsonManager<State> State = new();
 
@@ -145,21 +154,15 @@ namespace Bloxstrap
 
         public static string ConstructBloxstrapWebUrl()
         {
-            // dont let user switch web environment if debug mode is not on
-            if (Settings.Prop.WebEnvironment == WebEnvironment.Production || !Settings.Prop.DeveloperMode)
-                return "services.corestrap.app";
-
-            string? sub = Settings.Prop.WebEnvironment.GetDescription();
-            return $"services-{sub}.corestrap.app";
+            // Rovian does not run any hosted telemetry or web service.
+            return "";
         }
 
         public static bool CanSendLogs()
         {
-            // non developer mode always uses production
-            if (!Settings.Prop.DeveloperMode || Settings.Prop.WebEnvironment == WebEnvironment.Production)
-                return IsProductionBuild;
+            // Rovian never uploads logs anywhere. They stay on this machine.
+            return false;
 
-            return true;
         }
 
         public static async Task<GithubRelease?> GetLatestRelease()
@@ -186,37 +189,14 @@ namespace Bloxstrap
             return null;
         }
 
-        public static async void SendStat(string key, string value)
+        public static void SendStat(string key, string value)
         {
-            if (!Settings.Prop.EnableAnalytics)
-                return;
-
-            try
-            {
-                await HttpClient.GetAsync($"https://{WebUrl}/metrics/post?key={key}&value={value}");
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteException("App::SendStat", ex);
-            }
+            // Rovian does not collect or upload usage statistics.
         }
 
-        public static async void SendLog()
+        public static void SendLog()
         {
-            if (!Settings.Prop.EnableAnalytics || !CanSendLogs())
-                return;
-
-            try
-            {
-                await HttpClient.PostAsync(
-                    $"https://{WebUrl}/metrics/post-exception", 
-                    new StringContent(Logger.AsDocument)
-                );
-            }
-            catch (Exception ex)
-            {
-                Logger.WriteException("App::SendLog", ex);
-            }
+            // Rovian does not upload logs. They stay on this machine.
         }
 
         public static void AssertWindowsOSVersion()

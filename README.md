@@ -1,70 +1,46 @@
-> [!IMPORTANT]
-> Bloxstrap is now known as Corestrap as of November 28th 2026. [Learn more](https://corestrap.app/newsletter/2026-11-28-bloxstrap-is-now-corestrap/)
+# Rovian
 
-> [!CAUTION]
-> The only official places to download Corestrap are this GitHub repository and [corestrap.app](https://corestrap.app). Any other websites offering downloads or claiming to be us are not us.
+Rovian is a standalone desktop launcher and library for Roblox experiences, built on the Corestrap codebase (formerly Bloxstrap). It provides a home page, an experience library, discovery, experience details, search, settings and Roblox launching with the Corestrap-derived bootstrapper.
 
-> [!IMPORTANT]
-> Corestrap is currently under maintenance mode and is not actively being developed. Issues and pull requests will not be actively reviewed.
+Rovian is a third-party project. It is not affiliated with Roblox Corporation or with the Corestrap/Bloxstrap projects.
 
-<p align="center">
-    <img src="https://github.com/selvoxel/corestrap/raw/main/Images/Corestrap_Wordmark_White_96.png#gh-dark-mode-only" width="380">
-    <img src="https://github.com/selvoxel/corestrap/raw/main/Images/Corestrap_Wordmark_Black_96.png#gh-light-mode-only" width="380">
-</p>
+## Features
 
-<div align="center">
+- **Home** - recently played, favorites, recently added, quick launch and a Roblox discovery strip.
+- **Library** - saved experiences with name, thumbnail, experience ID, creator, last played time. Add by Roblox link or place ID, remove, mark favorites, filter and sort.
+- **Discovery** - categories and search results from the public Roblox Explore and Search APIs.
+- **Details** - banner, name, creator, description, live stats, Play, favorite and library controls.
+- **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the Corestrap-derived advanced settings (mods, fast flags, integrations, shortcuts).
+- **Launching** - Rovian starts Roblox through its own bootstrapper, so updates, fast flags, mods and Discord Rich Presence still work.
 
-[![License][shield-repo-license]][repo-license]
-[![GitHub Workflow Status][shield-repo-workflow]][repo-actions]
-[![Crowdin][shield-crowdin-status]][crowdin-project]
-[![Downloads][shield-repo-releases]][repo-releases]
-[![Version][shield-repo-latest]][repo-latest]
-[![Discord][shield-discord-server]][discord-invite]
-[![lol][shield-tenor-meme]][tenor-gif]
+## Requirements
 
-</div>
+- Windows 10 or newer
+- .NET 6 SDK (the project rolls forward to newer SDKs)
 
-----
+## Build
 
-Corestrap (formerly known as Bloxstrap) is a third-party replacement for the standard Roblox bootstrapper, providing additional useful features and improvements.
+```
+dotnet build Bloxstrap/Bloxstrap.csproj
+```
 
-- [Frequently Asked Questions](https://corestrap.app/faq)
-- [Wiki](https://corestrap.app/wiki)
-- [Help](https://corestrap.app/wiki/help)
+The output executable is `Bloxstrap/bin/Debug/net6.0-windows/Rovian.exe`.
 
-## Download and Install
+On a machine without a Rovian install, first run starts the installer. The installer registers Rovian as the `roblox` and `roblox-player` protocol handler, creates shortcuts and stores settings in `%LOCALAPPDATA%\Rovian`.
 
-You can download Corestrap from our website at [corestrap.app](https://corestrap.app). Alternatively, you can download directly from the [releases published here](https://github.com/selvoxel/corestrap/releases/latest).
+## Data files
 
-## Development and building
+All files are stored in the Rovian install folder:
 
-All information for developing Corestrap is available at [https://corestrap.app/wiki/developers/building-from-source/](https://corestrap.app/wiki/developers/building-from-source/).
+- `Settings.json` - user settings
+- `State.json` - app state and window positions
+- `Library.json` - saved experiences, favorites and play history
+- `Logs/` - local log files (never uploaded)
 
-Corestrap's code is permissively licensed under the MIT license, and is designed for ease of adaptability to custom projects (well that was the original intention years ago, good luck with it in practice :P).
+## Architecture
 
-## Code
+See [ROVIAN.md](ROVIAN.md) for the architecture, the Roblox endpoints used and the design decisions.
 
-Corestrap uses the [WPF UI](https://github.com/lepoco/wpfui) library for the user interface design; we currently use and maintain our own (very outdated) fork at [selvoxel/wpfui](https://github.com/selvoxel/wpfui).
+## License
 
-
-[shield-repo-license]:  https://img.shields.io/github/license/selvoxel/corestrap
-[shield-repo-workflow]: https://img.shields.io/github/actions/workflow/status/selvoxel/corestrap/ci-release.yml?branch=main&label=builds
-[shield-repo-releases]: https://img.shields.io/github/downloads/selvoxel/corestrap/latest/total?color=981bfe
-[shield-repo-latest]:   https://img.shields.io/github/v/release/selvoxel/corestrap?color=7a39fb
-
-[shield-crowdin-status]: https://badges.crowdin.net/bloxstrap/localized.svg
-[shield-discord-server]: https://img.shields.io/discord/1099468797410283540?logo=discord&logoColor=white&label=discord&color=4d3dff
-[shield-tenor-meme]:     https://img.shields.io/badge/mom_made-pizza_rolls-orange
-
-[repo-license]:  https://github.com/selvoxel/corestrap/blob/main/LICENSE
-[repo-actions]:  https://github.com/selvoxel/corestrap/actions
-[repo-releases]: https://github.com/selvoxel/corestrap/releases
-[repo-latest]:   https://github.com/selvoxel/corestrap/releases/latest
-
-[crowdin-project]: https://crowdin.com/project/bloxstrap
-[discord-invite]:  https://discord.gg/nKjV3mGq6R
-[tenor-gif]:       https://media.tenor.com/FIkSGbGycmAAAAAd/manly-roblox.gif
-
-## Code signing policy
-
-Thanks to [SignPath.io](https://signpath.io/) for providing a free code signing service, and the [SignPath Foundation](https://signpath.org/) for providing the free code signing certificate.
+MIT, see [LICENSE](LICENSE). Corestrap's code is MIT licensed; Rovian keeps that license and attribution.

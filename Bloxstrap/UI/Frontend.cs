@@ -24,7 +24,7 @@ namespace Bloxstrap.UI
 
             string info = String.Format(
                 Strings.Dialog_PlayerError_FailedLaunch,
-                $"https://corestrap.app/wiki/help/roblox-crashes-or-does-not-launch/"
+                StaticContent.HelpURL
             );
 
             ShowMessageBox(info, MessageBoxImage.Error);

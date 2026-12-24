@@ -9,7 +9,7 @@ namespace Bloxstrap.UI.ViewModels
 
         private static void OpenWebpage(string? location)
         {
-            if (location is null)
+            if (String.IsNullOrWhiteSpace(location))
                 return;
 
             Utilities.ShellExecute(location);

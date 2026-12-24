@@ -1,27 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Bloxstrap
 {
-    internal class StaticContent
+    public class StaticContent
     {
-        public const string WebsiteBase = "https://corestrap.app";
-        // public const string WebsiteBase = "http://localhost:4321";
+        // Rovian website base URL. It is blank until a Rovian website exists.
+        // Set it here (for example "https://rovian.example") and every help and
+        // download link in the app will use it.
+        public const string WebsiteBase = "";
 
-        public const string RobloxGroupURL = "https://www.roblox.com/communities/32380007/Corestrap";
+        public const string RobloxGroupURL = "https://www.roblox.com/communities";
 
-        public const string DiscordURL = "https://discord.gg/nKjV3mGq6R";
+        public const string DiscordURL = "https://github.com/getrovian/rovian/discussions";
 
         public const string DownloadURL = WebsiteBase;
 
-        public const string HelpURL = $"{WebsiteBase}/wiki/help/";
+        public const string HelpURL = WebsiteBase;
 
-        public const string NewsfeedURL = $"{WebsiteBase}/newsletter/rss.xml";
+        public const string NewsfeedURL = "";
 
-        public const string NewsURL = $"{WebsiteBase}/newsletter/";
+        public const string NewsURL = WebsiteBase;
+
+        public static bool HasWebsite => !String.IsNullOrWhiteSpace(WebsiteBase);
     }
 }
-

@@ -24,6 +24,10 @@ namespace Bloxstrap.Models.Persistable
         public WebEnvironment WebEnvironment { get; set; } = WebEnvironment.Production;
         public bool ShowNewsfeed { get; set; } = true;
 
+        // rovian launcher configuration
+        public bool StartWithWindows { get; set; } = false;
+        public bool ShowLaunchProgress { get; set; } = true;
+
         // integration configuration
         public bool EnableActivityTracking { get; set; } = true;
         public bool UseDiscordRichPresence { get; set; } = true;

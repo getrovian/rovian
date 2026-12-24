@@ -102,8 +102,8 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             if (App.LaunchSettings.TestModeFlag.Active)
                 LaunchHandler.LaunchRoblox(LaunchMode.Player);
-            else
-                App.SoftTerminate();
+            else if (!Application.Current.Windows.OfType<UI.Elements.Rovian.MainWindow>().Any(x => x.IsVisible))
+                App.SoftTerminate(); // only close the app when this window was opened on its own
         }
     }
 }
