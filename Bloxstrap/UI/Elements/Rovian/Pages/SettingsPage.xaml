@@ -44,7 +44,7 @@
                         Click="OpenAdvancedSettings_Click"
                         Icon="Wrench24"
                         Content="Advanced settings"
-                        ToolTip="Open the Corestrap-derived settings for integrations, mods, fast flags and shortcuts." />
+                        ToolTip="Open advanced settings for integrations, mods, fast flags and shortcuts." />
                 </Grid>
             </Border>
 

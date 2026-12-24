@@ -10,7 +10,7 @@ Rovian is a third-party project. It is not affiliated with Roblox Corporation or
 - **Library** - saved experiences with name, thumbnail, experience ID, creator, last played time. Add by Roblox link or place ID, remove, mark favorites, filter and sort.
 - **Discovery** - categories and search results from the public Roblox Explore and Search APIs.
 - **Details** - banner, name, creator, description, live stats, Play, favorite and library controls.
-- **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the Corestrap-derived advanced settings (mods, fast flags, integrations, shortcuts).
+- **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the advanced settings (mods, fast flags, integrations, shortcuts).
 - **Launching** - Rovian starts Roblox through its own bootstrapper, so updates, fast flags, mods and Discord Rich Presence still work.
 
 ## Requirements

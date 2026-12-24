@@ -8,7 +8,7 @@
         ProgressDialog,
         ClassicFluentDialog,
         ByfronDialog,
-        [EnumName(StaticName = "Corestrap")]
+        [EnumName(StaticName = "Rovian")]
         FluentDialog,
         FluentAeroDialog,
         CustomDialog

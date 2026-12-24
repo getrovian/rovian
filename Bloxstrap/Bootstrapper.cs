@@ -770,7 +770,7 @@ namespace Bloxstrap
             // i don't like this, but there isn't much better way of doing it /shrug
             if (Process.GetProcessesByName(App.ProjectName).Length > 1)
             {
-                App.Logger.WriteLine(LOG_IDENT, $"More than one Corestrap instance running, aborting update check");
+                App.Logger.WriteLine(LOG_IDENT, $"More than one Rovian instance running, aborting update check");
                 return false;
             }
 

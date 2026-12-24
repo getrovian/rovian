@@ -30,7 +30,7 @@ jobs:
       id: upload-artifact
       uses: actions/upload-artifact@v7
       with:
-        name: Corestrap (Release) (${{ github.sha }})
+        name: Rovian (Release) (${{ github.sha }})
         path: .\Bloxstrap\bin\Release\net6.0-windows\win-x64\publish\*
 
   release:
@@ -52,14 +52,14 @@ jobs:
           output-artifact-directory: 'release'
 
       - name: Rename binaries
-        run: mv release/Corestrap.exe Corestrap-${{ github.ref_name }}.exe
+        run: mv release/Rovian.exe Rovian-${{ github.ref_name }}.exe
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: Corestrap-${{ github.ref_name }}.exe
-          name: Corestrap ${{ github.ref_name }}
+          files: Rovian-${{ github.ref_name }}.exe
+          name: Rovian ${{ github.ref_name }}
 
   release-test:
     needs: build
@@ -80,11 +80,11 @@ jobs:
           output-artifact-directory: 'release'
 
       - name: Rename binaries
-        run: mv release/Corestrap.exe Corestrap-${{ github.ref_name }}.exe
+        run: mv release/Rovian.exe Rovian-${{ github.ref_name }}.exe
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: Corestrap-${{ github.ref_name }}.exe
-          name: Corestrap ${{ github.ref_name }}
+          files: Rovian-${{ github.ref_name }}.exe
+          name: Rovian ${{ github.ref_name }}
