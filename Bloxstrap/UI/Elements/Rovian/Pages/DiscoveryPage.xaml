@@ -11,7 +11,7 @@
         </Grid.RowDefinitions>
 
         <!--  Categories and search header  -->
-        <StackPanel Grid.Row="0" Margin="0,4,0,8">
+        <StackPanel Grid.Row="0" Margin="0,0,0,4">
             <WrapPanel x:Name="CategoriesPanel" />
 
             <TextBlock
@@ -83,7 +83,7 @@
 
             <Border
                 x:Name="ErrorPanel"
-                Padding="24"
+                Padding="20,18"
                 VerticalAlignment="Top"
                 Style="{StaticResource RovianCard}"
                 Visibility="Collapsed">
@@ -117,7 +117,7 @@
 
             <Border
                 x:Name="EmptyPanel"
-                Padding="24"
+                Padding="20,18"
                 VerticalAlignment="Top"
                 Style="{StaticResource RovianCard}"
                 Visibility="Collapsed">

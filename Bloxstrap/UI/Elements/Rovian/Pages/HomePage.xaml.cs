@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 using Bloxstrap.UI.Elements.Dialogs;
 using Bloxstrap.UI.ViewModels.Rovian;
@@ -144,6 +145,15 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 DiscoverErrorText.Text = "Roblox discovery is not available right now. Check your connection and try again.";
                 DiscoverError.Visibility = Visibility.Visible;
             }
+        }
+
+        private void HorizontalScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (sender is not ScrollViewer scroller)
+                return;
+
+            scroller.ScrollToHorizontalOffset(scroller.HorizontalOffset - e.Delta);
+            e.Handled = true;
         }
 
         private void BrowseDiscovery_Click(object sender, RoutedEventArgs e) => MainWindow.Current?.Navigate("discovery");

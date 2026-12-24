@@ -10,17 +10,18 @@
         <StackPanel Margin="0,0,0,24">
 
             <ui:Button
-                Margin="0,0,0,10"
+                Margin="0,0,0,8"
                 HorizontalAlignment="Left"
+                Appearance="Transparent"
                 Click="Back_Click"
                 Icon="ArrowLeft24"
                 Content="Back" />
 
             <!--  Wide banner image  -->
             <Border
-                Height="260"
+                Height="240"
                 Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                CornerRadius="10"
+                CornerRadius="4"
                 ClipToBounds="True">
                 <Grid>
                     <ui:SymbolIcon
@@ -37,7 +38,7 @@
             </Border>
 
             <!--  Title and actions  -->
-            <Grid Margin="0,16,0,0">
+            <Grid Margin="0,14,0,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -45,7 +46,7 @@
 
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock
-                        FontSize="26"
+                        FontSize="24"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                         Text="{Binding Name}"
@@ -62,162 +63,167 @@
                     VerticalAlignment="Center"
                     Orientation="Horizontal">
                     <ui:Button
-                        MinWidth="112"
-                        Height="40"
+                        Padding="16,5"
                         Appearance="Primary"
+                        AutomationProperties.Name="Play"
                         Command="{Binding PlayCommand}"
-                        Icon="Play24"
-                        Content="Play" />
+                        Content="Play"
+                        Icon="Play24" />
                     <ui:Button
                         Margin="8,0,0,0"
-                        Height="40"
+                        Padding="8,6"
+                        AutomationProperties.Name="{Binding FavoriteButtonText}"
                         Command="{Binding ToggleFavoriteCommand}"
-                        Content="{Binding FavoriteButtonText}" />
+                        ToolTip="{Binding FavoriteButtonText}">
+                        <ui:SymbolIcon
+                            Filled="{Binding IsFavorite}"
+                            FontSize="16"
+                            Style="{StaticResource RovianFavoriteIcon}"
+                            Symbol="Star24" />
+                    </ui:Button>
                     <ui:Button
                         Margin="8,0,0,0"
-                        Height="40"
                         Command="{Binding AddToLibraryCommand}"
                         Content="Add to library"
+                        Icon="Add24"
                         Visibility="{Binding IsInLibrary, Converter={StaticResource RovianInverseBoolToVisibility}}" />
                     <ui:Button
                         Margin="8,0,0,0"
-                        Height="40"
                         Command="{Binding RemoveCommand}"
                         Content="Remove from library"
+                        Icon="Delete24"
                         Visibility="{Binding IsInLibrary, Converter={StaticResource RovianBoolToVisibility}}" />
                 </StackPanel>
             </Grid>
 
-            <!--  Stats  -->
-            <Border
-                Margin="0,18,0,0"
-                Padding="20,16"
-                Style="{StaticResource RovianCard}">
-                <WrapPanel>
-                    <StackPanel Width="138" Margin="0,0,0,12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Playing now" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding PlayingText}" />
-                    </StackPanel>
-                    <StackPanel Width="138" Margin="0,0,0,12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Visits" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding VisitsText}" />
-                    </StackPanel>
-                    <StackPanel Width="138" Margin="0,0,0,12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Rating" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding VotesText}" />
-                    </StackPanel>
-                    <StackPanel Width="138" Margin="0,0,0,12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Genre" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding GenreText}" />
-                    </StackPanel>
-                    <StackPanel Width="138" Margin="0,0,0,12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Max players" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding MaxPlayersText}" />
-                    </StackPanel>
-                    <StackPanel Width="138" Margin="0,0,0,12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Favorites" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="18"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding FavoritedText}" />
-                    </StackPanel>
-                </WrapPanel>
-            </Border>
-
-            <!--  Description  -->
+            <!--  Description, stats and identifiers  -->
             <Border
                 Margin="0,16,0,0"
-                Padding="20,16"
+                Padding="20,16,20,12"
                 Style="{StaticResource RovianCard}">
                 <StackPanel>
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="About" />
                     <TextBlock
-                        FontSize="16"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                        Text="About this experience" />
-                    <TextBlock
-                        Margin="0,10,0,0"
+                        Margin="0,8,0,0"
                         FontSize="13"
                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                         LineHeight="20"
                         Text="{Binding DescriptionText}"
                         TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
 
-            <!--  Identifiers and external link  -->
-            <Border
-                Margin="0,16,0,0"
-                Padding="20,14"
-                Style="{StaticResource RovianCard}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                            Text="Experience ID" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="14"
-                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                            Text="{Binding ExperienceIdText}" />
-                    </StackPanel>
-                    <ui:Button
-                        Grid.Column="1"
-                        VerticalAlignment="Center"
-                        Command="{Binding OpenRobloxPageCommand}"
-                        Icon="Open24"
-                        Content="Open on Roblox" />
-                </Grid>
+                    <Border
+                        Height="1"
+                        Margin="0,16,0,4"
+                        Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                    <WrapPanel Margin="0,8,0,0">
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Playing now" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding PlayingText}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Visits" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding VisitsText}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Rating" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding VotesText}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Genre" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding GenreText}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Max players" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding MaxPlayersText}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Favorites" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding FavoritedText}" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Border
+                        Height="1"
+                        Margin="0,4,0,12"
+                        Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Experience ID" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="{Binding ExperienceIdText}" />
+                        </StackPanel>
+                        <ui:Button
+                            Grid.Column="1"
+                            Command="{Binding OpenRobloxPageCommand}"
+                            Content="Open on Roblox"
+                            Icon="Open24" />
+                    </Grid>
+                </StackPanel>
             </Border>
 
         </StackPanel>

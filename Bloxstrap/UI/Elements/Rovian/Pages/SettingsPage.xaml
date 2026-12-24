@@ -14,7 +14,7 @@
             HorizontalAlignment="Left">
 
             <!--  Roblox installation  -->
-            <Border Padding="20,16" Style="{StaticResource RovianCard}">
+            <Border Padding="16,14" Style="{StaticResource RovianCard}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -53,7 +53,7 @@
                 Margin="0,20,0,4"
                 Style="{StaticResource RovianSectionTitle}"
                 Text="Appearance" />
-            <Border Margin="0,8,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -76,21 +76,21 @@
                         <RadioButton
                             x:Name="ThemeSystem"
                             GroupName="RovianTheme"
-                            Style="{StaticResource RovianPillButton}"
+                            Style="{StaticResource RovianChipButton}"
                             Tag="Default"
                             Checked="Theme_Checked"
                             Content="System" />
                         <RadioButton
                             x:Name="ThemeDark"
                             GroupName="RovianTheme"
-                            Style="{StaticResource RovianPillButton}"
+                            Style="{StaticResource RovianChipButton}"
                             Tag="Dark"
                             Checked="Theme_Checked"
                             Content="Dark" />
                         <RadioButton
                             x:Name="ThemeLight"
                             GroupName="RovianTheme"
-                            Style="{StaticResource RovianPillButton}"
+                            Style="{StaticResource RovianChipButton}"
                             Tag="Light"
                             Checked="Theme_Checked"
                             Content="Light" />
@@ -167,8 +167,8 @@
             </controls:OptionControl>
 
             <Border
-                Margin="0,4,0,0"
-                Padding="20,14"
+                Margin="0,16,0,0"
+                Padding="16,12"
                 Style="{StaticResource RovianCard}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -182,7 +182,7 @@
                         Text="Settings are stored in Settings.json inside the Rovian install folder." />
                     <ui:Button
                         Grid.Column="1"
-                        Padding="24,0"
+                        MinWidth="88"
                         Appearance="Primary"
                         Command="{Binding SaveCommand}"
                         Content="Save" />

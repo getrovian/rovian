@@ -32,7 +32,7 @@
         <StackPanel Grid.Row="1" Margin="20,8,20,14">
             <TextBlock
                 Style="{StaticResource RovianMutedText}"
-                Text="Paste a Roblox experience link or enter its place ID. Rovian looks up the experience on Roblox and saves it to your library." />
+                Text="Paste a Roblox link or enter a place ID. The experience is saved to your library." />
             <ui:TextBox
                 x:Name="InputBox"
                 Margin="0,12,0,0"

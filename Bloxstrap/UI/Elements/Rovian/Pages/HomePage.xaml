@@ -13,26 +13,26 @@
             <Border
                 x:Name="EmptyLibraryPanel"
                 Margin="0,4,0,0"
-                Padding="24"
+                Padding="20,18"
                 Style="{StaticResource RovianCard}"
                 Visibility="Collapsed">
                 <StackPanel>
                     <TextBlock
-                        FontSize="18"
+                        FontSize="16"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                         Text="Your library is empty" />
                     <TextBlock
-                        Margin="0,6,0,0"
+                        Margin="0,4,0,0"
                         Style="{StaticResource RovianMutedText}"
-                        Text="Find experiences in Discovery, or add one with a Roblox link or ID. Experiences you launch from Rovian are saved here automatically." />
-                    <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+                        Text="Experiences you open in Rovian and the ones you add appear here." />
+                    <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
                         <ui:Button
                             Appearance="Primary"
                             Click="BrowseDiscovery_Click"
-                            Content="Browse discovery" />
+                            Content="Browse Discovery" />
                         <ui:Button
-                            Margin="10,0,0,0"
+                            Margin="8,0,0,0"
                             Click="AddExperience_Click"
                             Content="Add experience" />
                     </StackPanel>
@@ -47,14 +47,15 @@
                     <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Recently played" />
                     <TextBlock
                         x:Name="RecentHint"
-                        Margin="0,6,0,0"
+                        Margin="0,4,0,0"
                         Style="{StaticResource RovianMutedText}"
-                        Text="Experiences you launch will appear here for quick access."
+                        Text="Experiences you launch appear here."
                         Visibility="Collapsed" />
                     <ScrollViewer
                         x:Name="RecentScroller"
-                        Margin="0,12,0,0"
-                        HorizontalScrollBarVisibility="Auto"
+                        Margin="0,10,0,0"
+                        HorizontalScrollBarVisibility="Hidden"
+                        PreviewMouseWheel="HorizontalScroller_PreviewMouseWheel"
                         VerticalScrollBarVisibility="Disabled">
                         <ItemsControl
                             x:Name="RecentList"
@@ -64,11 +65,12 @@
                 </StackPanel>
 
                 <!--  Favorites  -->
-                <StackPanel x:Name="FavoritesSection" Margin="0,16,0,0">
+                <StackPanel x:Name="FavoritesSection" Margin="0,14,0,0">
                     <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Favorites" />
                     <ScrollViewer
-                        Margin="0,12,0,0"
-                        HorizontalScrollBarVisibility="Auto"
+                        Margin="0,10,0,0"
+                        HorizontalScrollBarVisibility="Hidden"
+                        PreviewMouseWheel="HorizontalScroller_PreviewMouseWheel"
                         VerticalScrollBarVisibility="Disabled">
                         <ItemsControl
                             x:Name="FavoritesList"
@@ -78,11 +80,12 @@
                 </StackPanel>
 
                 <!--  Recently added  -->
-                <StackPanel x:Name="AddedSection" Margin="0,16,0,0">
+                <StackPanel x:Name="AddedSection" Margin="0,14,0,0">
                     <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Recently added" />
                     <ScrollViewer
-                        Margin="0,12,0,0"
-                        HorizontalScrollBarVisibility="Auto"
+                        Margin="0,10,0,0"
+                        HorizontalScrollBarVisibility="Hidden"
+                        PreviewMouseWheel="HorizontalScroller_PreviewMouseWheel"
                         VerticalScrollBarVisibility="Disabled">
                         <ItemsControl
                             x:Name="AddedList"
@@ -94,35 +97,33 @@
             </StackPanel>
 
             <!--  Roblox discovery strip  -->
-            <StackPanel x:Name="DiscoverSection" Margin="0,20,0,0">
+            <StackPanel x:Name="DiscoverSection" Margin="0,18,0,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Discover on Roblox" />
-                        <TextBlock
-                            Margin="0,4,0,0"
-                            Style="{StaticResource RovianMutedText}"
-                            Text="Popular experiences from the public Roblox Explore feed." />
-                    </StackPanel>
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource RovianSectionTitle}"
+                        Text="Trending on Roblox" />
                     <ui:Button
                         Grid.Column="1"
                         VerticalAlignment="Center"
                         Click="BrowseDiscovery_Click"
-                        Content="Open discovery" />
+                        Content="View all" />
                 </Grid>
 
                 <ui:ProgressRing
                     x:Name="DiscoverLoading"
-                    Margin="0,20,0,0"
+                    Margin="0,16,0,0"
                     HorizontalAlignment="Left"
                     IsIndeterminate="True" />
 
                 <StackPanel
                     x:Name="DiscoverError"
-                    Margin="0,14,0,0"
+                    Margin="0,12,0,0"
                     Orientation="Horizontal"
                     Visibility="Collapsed">
                     <ui:SymbolIcon
@@ -146,8 +147,9 @@
 
                 <ScrollViewer
                     x:Name="DiscoverScroller"
-                    Margin="0,12,0,0"
-                    HorizontalScrollBarVisibility="Auto"
+                    Margin="0,10,0,0"
+                    HorizontalScrollBarVisibility="Hidden"
+                    PreviewMouseWheel="HorizontalScroller_PreviewMouseWheel"
                     VerticalScrollBarVisibility="Disabled"
                     Visibility="Collapsed">
                     <ItemsControl

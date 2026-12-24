@@ -81,7 +81,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             CategoriesPanel.Children.Clear();
 
-            var style = (Style)FindResource("RovianPillButton");
+            var style = (Style)FindResource("RovianChipButton");
 
             foreach (var sort in _sorts)
             {
@@ -90,8 +90,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                     Content = sort.DisplayName,
                     Tag = sort.Id,
                     GroupName = "DiscoverySorts",
-                    Style = style,
-                    Margin = new Thickness(0, 0, 8, 8)
+                    Style = style
                 };
 
                 pill.Checked += Category_Checked;

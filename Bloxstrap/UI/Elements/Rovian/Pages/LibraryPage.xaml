@@ -80,21 +80,21 @@
                     x:Name="SortAdded"
                     GroupName="LibrarySort"
                     IsChecked="True"
-                    Style="{StaticResource RovianPillButton}"
+                    Style="{StaticResource RovianChipButton}"
                     Tag="added"
                     Checked="Sort_Checked"
                     Content="Recently added" />
                 <RadioButton
                     x:Name="SortPlayed"
                     GroupName="LibrarySort"
-                    Style="{StaticResource RovianPillButton}"
+                    Style="{StaticResource RovianChipButton}"
                     Tag="played"
                     Checked="Sort_Checked"
                     Content="Recently played" />
                 <RadioButton
                     x:Name="SortName"
                     GroupName="LibrarySort"
-                    Style="{StaticResource RovianPillButton}"
+                    Style="{StaticResource RovianChipButton}"
                     Tag="name"
                     Checked="Sort_Checked"
                     Content="Name A–Z" />
@@ -116,14 +116,14 @@
                 VerticalScrollBarVisibility="Auto">
                 <ItemsControl
                     x:Name="ItemsList"
-                    Margin="0,8,0,0"
+                    Margin="0,4,0,0"
                     ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
                     ItemsPanel="{StaticResource RovianWrapCardsPanel}" />
             </ScrollViewer>
 
             <Border
                 x:Name="EmptyLibraryPanel"
-                Padding="24"
+                Padding="20,18"
                 VerticalAlignment="Top"
                 Style="{StaticResource RovianCard}"
                 Visibility="Collapsed">
@@ -145,14 +145,14 @@
                         <ui:Button
                             Margin="8,0,0,0"
                             Click="BrowseDiscovery_Click"
-                            Content="Browse discovery" />
+                            Content="Browse Discovery" />
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <Border
                 x:Name="NoMatchesPanel"
-                Padding="24"
+                Padding="20,18"
                 VerticalAlignment="Top"
                 Style="{StaticResource RovianCard}"
                 Visibility="Collapsed">

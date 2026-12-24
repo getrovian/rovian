@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 using Bloxstrap.UI.Elements.Rovian.Pages;
 using Bloxstrap.UI.ViewModels.Rovian;
@@ -171,6 +173,8 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             PageHost.Content = page;
 
+            PlayPageTransition(page);
+
             string title = key switch
             {
                 "" => "",
@@ -183,11 +187,91 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             PageTitle.Text = title;
 
+            PlayTitleTransition();
+
+            SearchBox.Visibility = key is "home" or "library" or "discovery" ? Visibility.Visible : Visibility.Collapsed;
+
             SetNavSelection(key);
 
             if (page is Pages.IRefreshablePage refreshable)
                 _ = refreshable.RefreshAsync();
         }
+
+        #region Transitions
+
+        private static readonly Duration PageFadeDuration = new(TimeSpan.FromMilliseconds(200));
+        private static readonly Duration PageSlideDuration = new(TimeSpan.FromMilliseconds(260));
+        private static readonly Duration TitleFadeDuration = new(TimeSpan.FromMilliseconds(160));
+
+        private static CubicEase TransitionEase => new() { EasingMode = EasingMode.EaseOut };
+
+        /// <summary>
+        /// Fades the new page in while it slides up a little, so tab changes do not snap into place.
+        /// </summary>
+        private void PlayPageTransition(UserControl page)
+        {
+            try
+            {
+                var offset = new TranslateTransform(0, 16);
+
+                page.RenderTransform = offset;
+                page.Opacity = 0;
+
+                var fade = new DoubleAnimation(0, 1, PageFadeDuration)
+                {
+                    EasingFunction = TransitionEase
+                };
+
+                var slide = new DoubleAnimation(16, 0, PageSlideDuration)
+                {
+                    EasingFunction = TransitionEase
+                };
+
+                page.BeginAnimation(UIElement.OpacityProperty, fade);
+                offset.BeginAnimation(TranslateTransform.YProperty, slide);
+            }
+            catch (Exception ex)
+            {
+                page.Opacity = 1;
+                page.RenderTransform = Transform.Identity;
+                App.Logger.WriteLine(LOG_IDENT, $"Could not play page transition: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Fades the page title in with the page.
+        /// </summary>
+        private void PlayTitleTransition()
+        {
+            try
+            {
+                var offset = new TranslateTransform(0, 6);
+
+                PageTitle.RenderTransform = offset;
+                PageTitle.Opacity = 0;
+
+                var fade = new DoubleAnimation(0, 1, TitleFadeDuration)
+                {
+                    EasingFunction = TransitionEase
+                };
+
+                var slide = new DoubleAnimation(6, 0, PageFadeDuration)
+                {
+                    EasingFunction = TransitionEase
+                };
+
+                PageTitle.BeginAnimation(UIElement.OpacityProperty, fade);
+                offset.BeginAnimation(TranslateTransform.YProperty, slide);
+            }
+            catch (Exception ex)
+            {
+                PageTitle.Opacity = 1;
+                PageTitle.RenderTransform = Transform.Identity;
+                App.Logger.WriteLine(LOG_IDENT, $"Could not play title transition: {ex.Message}");
+            }
+        }
+
+        #endregion
 
         private void SetNavSelection(string key)
         {
