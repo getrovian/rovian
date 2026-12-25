@@ -157,9 +157,10 @@ button. No discovery data is fabricated.
 - The Corestrap newsfeed and hosted web service URLs are no longer used by the
   launcher. Links point to the Rovian repository (`getrovian/rovian`); update
   checks therefore find no release until that repository publishes releases.
-- The Rovian website URL is blank for now. Set `StaticContent.WebsiteBase` in
-  `Bloxstrap/StaticContent.cs` when a website exists; all help, privacy policy
-  and download links read from it.
+- The Rovian website lives in the `documentation/` folder and is served by
+  GitHub Pages at `https://getrovian.github.io/rovian/`. The URL is set in
+  `StaticContent.WebsiteBase` in `Bloxstrap/StaticContent.cs`; all help, privacy
+  policy and download links read from it.
 
 ## Known limitations
 
