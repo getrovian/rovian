@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Policy — Rovian</title>
+  <meta name="description" content="How to report a security vulnerability in Rovian, what is in scope, and how to use Rovian safely.">
+  <meta name="theme-color" content="#c21e77" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120f15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/Logo-variant.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html" aria-label="Rovian home">
+      <img src="assets/Logo-variant.png" alt="" width="28" height="28">
+      <span>Rovian</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Trust &amp; safety</p>
+      <h1>Security Policy</h1>
+      <p class="lead">How to report a security problem in Rovian, what is in scope, and what good-faith security research looks like for this project.</p>
+      <p class="doc-meta">Last updated: December 24, 2026</p>
+    </div>
+  </div>
+
+  <section class="doc-section">
+    <div class="wrap doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>
+          <li><a href="#supported">1. Supported versions</a></li>
+          <li><a href="#reporting">2. Reporting a vulnerability</a></li>
+          <li><a href="#include">3. What to include</a></li>
+          <li><a href="#expect">4. What to expect</a></li>
+          <li><a href="#scope">5. Scope</a></li>
+          <li><a href="#research">6. Good-faith research</a></li>
+          <li><a href="#users">7. Staying safe as a user</a></li>
+        </ul>
+      </nav>
+
+      <article class="prose">
+        <div class="callout">
+          <p class="callout-title">In short</p>
+          <p>Please do not post vulnerability details in public issues. If the repository's Security tab offers &ldquo;Report a vulnerability&rdquo;, use that private form. If it does not, open a short issue asking for a private channel &mdash; without any details about the problem.</p>
+        </div>
+
+        <h2 id="supported">1. Supported versions</h2>
+        <p>Rovian is maintained as an open-source project on a best-effort basis. Security fixes are made for the latest release published on <a href="https://github.com/getrovian/rovian/releases">GitHub Releases</a> and for the latest commit on the default branch of <a href="https://github.com/getrovian/rovian">github.com/getrovian/rovian</a>.</p>
+        <p>Older releases, copies downloaded from other sites, and third-party builds or forks are not supported for security updates. If you are reporting a problem, please check that it still exists in the latest release or commit.</p>
+
+        <h2 id="reporting">2. Reporting a vulnerability</h2>
+        <ol>
+          <li><strong>Use private reporting if it is available.</strong> Open the repository on GitHub and check the <em>Security</em> tab. If GitHub offers <em>Report a vulnerability</em> there, submit your report through that form.</li>
+          <li><strong>Otherwise, ask for a private channel.</strong> Open a short issue that says you have a security report and would like a way to share it privately. Do not include vulnerability details, steps to reproduce, proof-of-concept code or logs with personal information in that public issue.</li>
+          <li><strong>Wait for a reply before sending details.</strong> The maintainers will tell you how to share the report. The repository is our only official contact channel; there is no security email address or phone line.</li>
+        </ol>
+
+        <h2 id="include">3. What to include</h2>
+        <p>A useful report usually includes:</p>
+        <ul>
+          <li>the Rovian version, release tag or commit hash you tested;</li>
+          <li>your Windows version and, if relevant, your Roblox channel and version;</li>
+          <li>a clear description of the issue and why it matters (what an attacker could do);</li>
+          <li>step-by-step reproduction instructions, including any files or settings needed;</li>
+          <li>relevant logs or screenshots, with personal information, usernames, paths and tokens removed; and</li>
+          <li>a suggested fix or mitigation if you have one.</li>
+        </ul>
+
+        <h2 id="expect">4. What to expect</h2>
+        <p>Rovian is a volunteer, non-commercial project. We cannot promise a response time or a fix deadline, and there is no bug bounty or payment program. We will try to acknowledge your report, confirm the issue, keep you updated on progress and credit you in the fix if you would like.</p>
+        <p>We ask that you give us a reasonable opportunity to investigate and release a fix before disclosing the issue publicly &mdash; at least 90 days from your report, or until a fix is available, whichever comes first, unless we agree otherwise with you. If you plan to publish research, please coordinate it with us so users have time to update.</p>
+
+        <h2 id="scope">5. Scope</h2>
+        <h3>In scope</h3>
+        <ul>
+          <li>the Rovian desktop application source code and official builds in the repository;</li>
+          <li>the Rovian bootstrapper, updater and launch argument handling;</li>
+          <li>how Rovian downloads, validates and handles images, thumbnails and update assets;</li>
+          <li>how Rovian handles custom themes, mod presets, exports and other local files;</li>
+          <li>this website (for example injection or content-spoofing issues with a concrete impact); and</li>
+          <li>the repository's workflows and build or release automation, where a practical attack path exists.</li>
+        </ul>
+        <h3>Out of scope</h3>
+        <ul>
+          <li>vulnerabilities in the Roblox client, Roblox experiences, roblox.com or Roblox's APIs &mdash; please report those to Roblox through its official channels;</li>
+          <li>issues in GitHub, Discord, ipinfo.io, Microsoft Windows, the .NET runtime or other third-party services;</li>
+          <li>mods, custom themes, fast flag lists, custom bootstrapper styles or other files made by third parties, even if they are shared in the project spaces;</li>
+          <li>social engineering, phishing, physical access, stolen devices or compromised accounts;</li>
+          <li>denial-of-service, brute force, rate-limit or spam tests against this site, the repository or third-party services;</li>
+          <li>automated scanner output without a practical demonstration; and</li>
+          <li>reports about outdated dependency versions when there is no exploitable impact in Rovian.</li>
+        </ul>
+
+        <h2 id="research">6. Good-faith research</h2>
+        <p>We welcome good-faith security research that follows this policy. When testing, you must:</p>
+        <ul>
+          <li>test only against your own devices and accounts, or with explicit permission from the owner;</li>
+          <li>avoid accessing, modifying, deleting or exposing other people's data or accounts;</li>
+          <li>not disrupt this website, the repository, the maintainers or third-party services, and not use social engineering, phishing or spam;</li>
+          <li>respect Roblox's Terms of Use and the terms of any other service when testing anything related to them, and not use Rovian to attack or bypass them;</li>
+          <li>stop testing and report immediately if you encounter personal information or a risk to other users; and</li>
+          <li>give us a reasonable chance to fix the issue before sharing it publicly.</li>
+        </ul>
+        <p>If you follow this policy, we will not treat your research as a violation of the <a href="acceptable-use.html">Acceptable Use Policy</a> or ask GitHub to remove a report you submit through private reporting in good faith. This does not authorise anything beyond what the law allows or override the rules of third-party services.</p>
+
+        <h2 id="users">7. Staying safe as a user</h2>
+        <p>Security is a shared effort. Keep these points in mind when using Rovian:</p>
+        <ul>
+          <li><strong>Download only from the official releases.</strong> Get Rovian from <a href="https://github.com/getrovian/rovian/releases">github.com/getrovian/rovian/releases</a>. Builds may not be code-signed, so Windows SmartScreen can warn about a new release; if you are unsure, build from source or wait until others have reviewed the release.</li>
+          <li><strong>Never share your Roblox credentials.</strong> Rovian never asks for your Roblox password, PIN, email or two-factor codes, and it does not need your session cookies. Anyone who asks for them while claiming to represent Rovian is impersonating the project.</li>
+          <li><strong>Be careful with custom files.</strong> Fast flags, custom themes, mod presets, custom bootstrappers and similar options in advanced settings change how the Roblox client works. Use files from sources you trust, review what they change, and remember they may break after Roblox updates or violate Roblox's rules.</li>
+          <li><strong>Protect your logs and data.</strong> Rovian's <code>Logs\</code> folder and JSON files can contain local paths and Roblox IDs. Redact personal information before posting logs publicly.</li>
+          <li><strong>Keep your system updated.</strong> Install Windows and Roblox updates, and use the latest Rovian release.</li>
+          <li><strong>Account problems belong to Roblox.</strong> If you think your Roblox account is compromised, secure it through Roblox's official account recovery and support channels. Rovian cannot recover accounts or reset Roblox passwords.</li>
+        </ul>
+
+        <p class="legal-note">See also: <a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="acceptable-use.html">Acceptable Use Policy</a> &middot; <a href="licenses.html">Licenses &amp; notices</a></p>
+
+        <p class="to-top"><a href="#main">Back to top</a></p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href="index.html">
+        <img src="assets/Logo-variant.png" alt="" width="22" height="22">
+        <span>Rovian</span>
+      </a>
+      <p class="footer-tagline">A desktop launcher and library for Roblox experiences. Free and open source under the MIT license.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ &amp; help</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian/releases">Releases</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+      <a href="licenses.html">Licenses &amp; notices</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-heading">Project</h2>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+      <a href="https://github.com/getrovian/rovian/issues">Report an issue</a>
+      <a href="security.html">Security</a>
+      <a href="https://github.com/getrovian/rovian/discussions">Discussions</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="disclaimer">
+      Rovian is a third-party project. It is not affiliated with, endorsed by, or
+      sponsored by Roblox Corporation, and it is not affiliated with the Corestrap
+      or Bloxstrap projects. Roblox is a trademark of Roblox Corporation. Other
+      names are trademarks of their respective owners.
+    </p>
+    <p class="footer-fine">© 2026 Rovian contributors · MIT licensed · This site uses no cookies or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

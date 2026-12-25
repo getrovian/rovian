@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roblox's new rules for third-party launchers — Rovian News</title>
+  <meta name="description" content="Roblox's December 2026 guidance on third-party apps targets alternative clients and lists what launchers and bootstrappers may not do. What it says, which Rovian features it affects, and what you can do.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Rovian">
+  <meta property="og:title" content="Roblox's new rules for third-party launchers, and what they mean for Rovian">
+  <meta property="og:description" content="Roblox says alternative clients violate its Terms and that it will actively seek to block their distribution. Here is what the announcement says and how it relates to Rovian.">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#c21e77" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120f15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/Logo-variant.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<aside class="notice-bar" aria-label="Corestrap's notice">
+  <div class="wrap">
+    <p><span class="notice-label">Corestrap's original notice</span> <a href="https://corestrap.app/newsletter/2026-12-14-what-robloxs-new-policies-mean-for-us/">What Roblox's new policies mean for us &rarr;</a> <span class="notice-date">&middot; December 14, 2026</span></p>
+  </div>
+</aside>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html" aria-label="Rovian home">
+      <img src="assets/Logo-variant.png" alt="" width="28" height="28">
+      <span>Rovian</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="news.html" aria-current="page">News</a>
+      <a href="faq.html">FAQ</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <article class="post">
+    <header class="post-head">
+      <p class="eyebrow">News &amp; updates</p>
+      <h1 class="post-title">Roblox's new rules for third-party launchers, and what they mean for Rovian</h1>
+      <p class="post-meta">Published <strong>December 24, 2026</strong> by the Rovian project &middot; 12 min read <span class="news-tag">Developing story</span></p>
+      <div class="post-banner">
+        <p class="post-banner-kicker">Policy update &middot; December 2026</p>
+        <img class="post-banner-mark" src="assets/Wordmark_white.png" alt="Rovian" width="240" height="52">
+        <p class="post-banner-caption">What Roblox's December 2026 policy means for Rovian</p>
+      </div>
+    </header>
+
+    <div class="prose post-body">
+      <div class="callout">
+        <p class="callout-title">The short version</p>
+        <ul>
+          <li>On December 11, 2026, Roblox published <a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773">&ldquo;A Reminder About Third-Party Apps, Launchers, and Extensions&rdquo;</a> on its Developer Forum. It says bootstrappers, launchers, browser extensions and other third-party apps must follow Roblox's Terms of Use, and it now lists specific behaviours it considers allowed and prohibited.</li>
+          <li>For alternative clients the message is blunt: <strong>&ldquo;Do not build them. They violate our Terms, and Roblox will actively seek to block their distribution.&rdquo;</strong> A Roblox Support article adds that a blocked program &ldquo;can prevent Roblox from starting or from joining games.&rdquo;</li>
+          <li>The announcement does not name Rovian or any other launcher, and it does not say that everyone who uses a bootstrapper will be banned. But several things Rovian inherited from Corestrap sit inside &mdash; or right next to &mdash; the prohibited list: mod presets and custom themes, and activity tracking, which reads Roblox's local log files.</li>
+          <li>Rovian is not an alternative client: it launches the official Roblox client installed on your PC through a standard deep link. Some of its optional integrations are on by default, though, and we think you should have the facts to decide what to keep.</li>
+          <li><strong>The project Rovian is built on has published its own notice.</strong> In <a href="https://corestrap.app/newsletter/2026-12-14-what-robloxs-new-policies-mean-for-us/">&ldquo;What Roblox's new policies mean for us&rdquo;</a> (December 14, 2026), Corestrap's maintainer says Corestrap has had no direct word from Roblox, currently believes it is fine to keep using Corestrap, and suggests disabling activity tracking and clearing mods if you are concerned. That is Corestrap's view for Corestrap, not a statement from Roblox or a guarantee for Rovian.</li>
+        </ul>
+      </div>
+
+      <h2 id="announcement">What Roblox announced</h2>
+      <p>The post is titled <a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773">&ldquo;A Reminder About Third-Party Apps, Launchers, and Extensions&rdquo;</a> and was published on the Roblox Developer Forum on December 11, 2026. It is addressed to creators. It opens by acknowledging that community-built launchers, bootstrappers and browser extensions exist to help players personalize their experience, but says &ldquo;clear guardrails&rdquo; are needed around how external software interacts with the Roblox app and website.</p>
+      <p>Roblox presents the post as a clarification of how its existing Terms of Use apply. Its key takeaways say that third-party apps &ldquo;like bootstrappers, launchers, and browser extensions used with Roblox are subject to our Terms of Use&rdquo;, that software which &ldquo;modifies the client, changes platform features, or accesses internal data puts your account and device at risk&rdquo;, and that creators &ldquo;should not build software with behaviors that violate our Terms of Use&rdquo;. Addressing tool makers directly, it adds that a tool &ldquo;must operate within our Terms of Use or will be subject to moderation&rdquo;.</p>
+      <p>The sharpest sentence is reserved for alternative clients:</p>
+      <div class="callout">
+        <p class="callout-title">From Roblox's post</p>
+        <p>&ldquo;A specific callout on alternative clients: Do not build them. They violate our Terms, and Roblox will actively seek to block their distribution.&rdquo;</p>
+      </div>
+      <p>Roblox's support article <a href="https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account">&ldquo;Third-Party Programs and Your Roblox Account&rdquo;</a> repeats the same examples. It says Roblox &ldquo;may block programs that enable users to violate the Terms of Use&rdquo;, and that &ldquo;a blocked program can prevent Roblox from starting or from joining games.&rdquo; It points players who see a message about incompatible software to the <a href="https://en.help.roblox.com/hc/en-us/articles/24275616578708-Anti-cheat-Messages">Anti-cheat Messages</a> help article, and reminds them that using a program to cheat or gain an unfair advantage can lead to action on their account.</p>
+      <p>This is not the first time Roblox has taken aim at modified software. In <a href="https://devforum.roblox.com/t/an-update-on-automated-action-against-modified-clients/3640609">&ldquo;An Update on Automated Action Against Modified Clients&rdquo;</a> (May 6, 2025), it said it may take action against accounts detected using modified clients &ldquo;up to and including account termination&rdquo;. That post's FAQ also said the changes &ldquo;shouldn't affect Bloxstrap right now as it does not modify the client binary&rdquo;, while stressing that Roblox does not officially support any third-party software. The December 2026 post does not mention that earlier FAQ. Whether it is meant to replace it is one of the things Roblox has not spelled out.</p>
+
+      <h2 id="allowed">What Roblox says is allowed and what is not</h2>
+      <p>The December 11 post divides behaviours into two lists, which it calls non-exhaustive; the support article repeats them. This is how Roblox currently draws the line:</p>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Within Roblox's Terms (examples)</th>
+              <th scope="col">Violates Roblox's Terms (examples)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <ul>
+                  <li><strong>Custom install locations:</strong> choosing a folder or a secondary drive for a Roblox installation.</li>
+                  <li><strong>Allowlisted settings:</strong> adjusting allowlisted local performance settings.</li>
+                  <li><strong>Launch shortcuts and window tools:</strong> creating desktop shortcuts, or using standard OS window management without altering the app.</li>
+                  <li><strong>Accessibility tools:</strong> OS or browser assistive features such as screen readers, magnifiers or basic input remapping that do not automate gameplay or bypass security checks.</li>
+                  <li><strong>Official OAuth integrations:</strong> capabilities accessed through Roblox's official OAuth consent prompts and Open Cloud APIs.</li>
+                </ul>
+              </td>
+              <td>
+                <ul>
+                  <li><strong>Modifying the Roblox app, files or memory:</strong> altering client code or memory, modifying local Roblox app files, or &ldquo;replacing and intercepting in-game or in-app assets (such as custom UI themes, cursors, or fonts)&rdquo;.</li>
+                  <li><strong>Modifying branding or acting as an alternative client:</strong> misrepresenting Roblox as other software, or offering an alternative client that &ldquo;replicates or replaces one or more core features of the Roblox app experience (e.g., Roblox catalog discovery)&rdquo;.</li>
+                  <li><strong>Unauthorized versions:</strong> preventing the client from updating, pinning older builds, or accessing unreleased channels an account is not authorized for.</li>
+                  <li><strong>Multiple instances or automated play:</strong> modifying Roblox to allow multiple game clients on one device, or automating gameplay and security checks.</li>
+                  <li><strong>Blocking ads, telemetry or platform signals:</strong> blocking in-app video playback, advertising, analytics or telemetry, or spoofing device and OS signals.</li>
+                  <li><strong>Scraping or harvesting data:</strong> reading local logs, credentials (passwords, session cookies, etc.) or metadata &ldquo;in ways that circumvent Roblox's privacy controls&rdquo;.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Read together, the two columns are broader than &ldquo;don't cheat&rdquo;. They cover changing local Roblox files or assets, reading its logs, blocking its telemetry, spoofing signals, and replacing &ldquo;core features of the Roblox app experience&rdquo;. Roblox does not define several of those phrases, and it has not published details of how it would detect or enforce them. Staff have answered some questions <a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773">in the thread</a>, but as of December 24, 2026 there has been no further formal guidance naming specific tools.</p>
+
+      <h2 id="alternative-client">Is Rovian an &ldquo;alternative client&rdquo;?</h2>
+      <p>That phrase matters most, because it is the one Roblox says it will actively seek to block. According to the post, an alternative client is software that &ldquo;replicates or replaces one or more core features of the Roblox app experience (e.g., Roblox catalog discovery)&rdquo;, or that changes how Roblox and its experiences are represented so they appear to be part of another product.</p>
+      <p>Rovian is not a client in that sense. It does not contain a game engine, does not connect to Roblox game servers itself and does not run experiences. It does not replace the Roblox app or change Roblox's branding, and it cannot sign you in: there is no Roblox login in Rovian at all. When you press Play, Rovian starts the <strong>official Roblox client</strong> installed on your PC with a standard <code>roblox://experiences/start?placeId=...</code> link. The experience loads and runs in Roblox, exactly as if you had opened it from the Roblox website.</p>
+      <p>Rovian's Library is a local list of saved links and metadata. Its Discovery page asks Roblox's public catalog APIs &mdash; the same public endpoints anyone can request without signing in &mdash; for categories, search results and experience details, then shows them in Rovian's own interface. You can add experiences to your library from there, or by pasting a link or place ID.</p>
+      <p>Here is the part we cannot answer for Roblox: the post gives &ldquo;Roblox catalog discovery&rdquo; as an example of a core Roblox feature that an alternative client must not replicate or replace, and Rovian does have a Discovery page. We read that clause as targeting apps that replace the Roblox client or repackage Roblox's catalog as their own product &mdash; not a launcher that helps you organise links into the real client &mdash; but that is our interpretation. Roblox did not name Rovian or any other launcher in the post, and it has not said publicly how it would treat a launcher with a catalog browser. We can't promise how Roblox will apply its rules to that or any other feature.</p>
+
+      <h2 id="rovian-features">How this affects Rovian's features</h2>
+      <p>Rovian was built on the Corestrap bootstrapper, which is itself a fork of Bloxstrap. That inheritance gives Rovian features that go well beyond &ldquo;launch an experience&rdquo;. This is our honest reading of where each part stands against the December 11 list. It is general information, not legal advice, and only Roblox can say how it will enforce its Terms.</p>
+
+      <div class="table-wrap">
+        <table class="feature-table">
+          <thead>
+            <tr>
+              <th scope="col">Rovian feature</th>
+              <th scope="col">What it does</th>
+              <th scope="col">Against Roblox's list</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Launching and updating Roblox</strong></td>
+              <td>Starts the official Roblox client from a <code>roblox://</code> link, and installs or updates Roblox through Roblox's own deployment services before launch.</td>
+              <td>Bootstrapping is not one of the prohibited behaviours. Roblox's May 2025 FAQ said bootstrappers like Bloxstrap shouldn't be affected &ldquo;right now&rdquo; because they don't modify the client binary. The December 2026 post stresses that bootstrappers must operate within the Terms and are never officially supported.</td>
+            </tr>
+            <tr>
+              <td><strong>Mod presets and custom themes</strong><br>(Advanced settings)</td>
+              <td>Replaces local Roblox files with custom fonts, cursors, sounds, emoji fonts and UI themes.</td>
+              <td><strong>Closest overlap with the prohibited list.</strong> Roblox explicitly lists &ldquo;modifying the local Roblox app files&rdquo; and &ldquo;replacing and intercepting... assets (such as custom UI themes, cursors, or fonts)&rdquo; as violations. These presets are inherited from Corestrap and affect Roblox itself, not just Rovian's window.</td>
+            </tr>
+            <tr>
+              <td><strong>Fast Flags</strong><br>(Advanced settings)</td>
+              <td>Sets configuration values in Roblox's local client settings.</td>
+              <td>Roblox permits &ldquo;allowlisted local performance settings&rdquo;; it does not say every setting is fine. Flags that block ads, telemetry or platform signals, or that interfere with updates or channels, fall under explicitly prohibited behaviours. Leave Fast Flags empty if you want to stay conservative.</td>
+            </tr>
+            <tr>
+              <td><strong>Activity tracking</strong><br>(on by default)</td>
+              <td>Reads the newest file in <code>%LOCALAPPDATA%\Roblox\logs</code> to detect which experience you joined. Used for Discord Rich Presence and, only if you enable the option, server location lookups through ipinfo.io.</td>
+              <td>The post lists &ldquo;reading local logs... in ways that circumvent Roblox's privacy controls&rdquo; as a violation. Rovian reads logs only on your PC and never uploads them, but Roblox has not explained what it means by &ldquo;in ways that circumvent&rdquo; or how it views local-only readers. Turning Activity tracking off stops the log reading, Rich Presence and automatic server lookups.</td>
+            </tr>
+            <tr>
+              <td><strong>Library, Discovery and details</strong></td>
+              <td>Stores saved experiences, favorites and play counts locally in <code>Library.json</code>; fetches catalog, search, ratings and images from Roblox's public APIs without signing in.</td>
+              <td>Not a modified client &mdash; Rovian doesn't run experiences or replace the Roblox app &mdash; but Discovery does browse Roblox's catalog. See <a href="#alternative-client">the section above</a>; we can't speak for how Roblox interprets that.</td>
+            </tr>
+            <tr>
+              <td><strong>Analytics and log uploads</strong></td>
+              <td>Disabled in Rovian.</td>
+              <td>Not a concern: Rovian has no telemetry, no log uploads and no news feed. It does not include ad-blocking or telemetry-blocking flags, and it doesn't block Roblox's own ads, telemetry or platform signals.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Two practical points follow from that table. First, Rovian's core act &mdash; starting the official Roblox client with a deep link &mdash; is not itself on Roblox's prohibited list. Second, the Rovian features that most clearly overlap with the new list are optional ones you control: mod presets, custom themes, Fast Flags and Activity tracking.</p>
+
+      <h2 id="enforcement">How Roblox could enforce it</h2>
+      <p>The support article sets out the mechanism Roblox describes: it &ldquo;may block programs that enable users to violate the Terms of Use&rdquo;, and &ldquo;a blocked program can prevent Roblox from starting or from joining games&rdquo;. Players who see a message about incompatible software are directed to Roblox's <a href="https://en.help.roblox.com/hc/en-us/articles/24275616578708-Anti-cheat-Messages">Anti-cheat Messages</a> help article. Separately, using a program to cheat or gain an unfair advantage is a Community Standards matter that &ldquo;can lead to action on your account&rdquo;.</p>
+      <p>The December 11 post repeats that tools which do not operate within the Terms &ldquo;will be subject to moderation&rdquo;, and says Roblox &ldquo;will actively seek to block their distribution&rdquo; when it comes to alternative clients. The May 2025 post remains the most specific public statement about account penalties for modified clients: it said Roblox may act against accounts it detects using them, &ldquo;up to and including account termination&rdquo;.</p>
+      <p>What the new post does <strong>not</strong> say is just as important:</p>
+      <ul>
+        <li>It does not name Rovian, Corestrap, Bloxstrap or any other launcher or bootstrapper.</li>
+        <li>It does not describe how Roblox would detect or block a bootstrapper, or say that using one by itself will lead to account action.</li>
+        <li>It does not explain how phrases such as &ldquo;in ways that circumvent Roblox's privacy controls&rdquo; or &ldquo;allowlisted local performance settings&rdquo; apply to existing launcher features.</li>
+        <li>It does not announce that the May 2025 FAQ about bootstrappers has been withdrawn.</li>
+      </ul>
+      <p>You may see stronger claims elsewhere &mdash; that Roblox has banned all launchers, or that everyone using one will be punished. The official posts do not say that. They do say, clearly, that alternative clients violate Roblox's Terms, that Roblox intends to block them, and that third-party tools must stay inside its rules. If you use Rovian, that distinction is worth keeping in mind rather than assuming either &ldquo;nothing has changed&rdquo; or &ldquo;everyone is banned&rdquo;. Corestrap's <a href="https://corestrap.app/newsletter/2026-12-14-what-robloxs-new-policies-mean-for-us/">original notice</a> reaches a similar conclusion for Corestrap: it says the situation is uncertain, that Corestrap currently believes it is fine to keep using, and that the notice will probably be updated.</p>
+
+      <h2 id="what-you-can-do">What you can do</h2>
+      <p>It is your account and your decision. We can't offer a risk-free way to use a third-party launcher &mdash; only Roblox can decide how it treats Rovian &mdash; and nothing here is legal advice. These options run from reducing your exposure while keeping Rovian to stepping away from third-party tools entirely.</p>
+
+      <h3>Use Rovian as a plain launcher</h3>
+      <ul>
+        <li><strong>Leave mod presets and custom themes alone.</strong> Don't apply preset mods or add custom files, and reset any presets you have applied (see below). This is the area the new guidance most directly covers.</li>
+        <li><strong>Keep Fast Flags empty.</strong> If you use them, stick to settings you understand that only adjust local performance. Do not use flags to block ads, telemetry or platform signals, or to interfere with updates or Roblox's channels.</li>
+        <li><strong>Turn off Activity tracking.</strong> In Rovian, open <strong>Settings</strong>, switch off <strong>Activity tracking</strong> and <strong>Discord Rich Presence</strong> under Integrations, then click <strong>Save</strong>. With Activity tracking off, Rovian does not read Roblox's log files. If you turned on <strong>Query server location</strong> in Advanced settings, under Integrations, switch that off too.</li>
+        <li><strong>Remove mods you have applied.</strong> In Advanced settings, set any mod presets back to their defaults so Rovian won't re-apply them. Close Roblox, open your Rovian install folder (by default <code>%LOCALAPPDATA%\Rovian</code>), clear the files you added inside <code>Modifications</code>, then launch Roblox through Rovian once. The bootstrapper notices files removed from <code>Modifications</code> and restores the original ones from Roblox's packages.</li>
+      </ul>
+
+      <h3>Use the official Roblox launcher instead</h3>
+      <p>If you want no third-party involvement at all, launch Roblox from its official launcher or roblox.com. Doing so does not touch your Rovian library or settings, and you can come back to Rovian later &mdash; your saved experiences stay in <code>Library.json</code>. If you previously applied mods through Rovian, restore them first as described above so the Roblox files are back to their original state.</p>
+
+      <h3>Things to avoid</h3>
+      <ul>
+        <li><strong>Don't switch to an &ldquo;alternative client&rdquo; or a modified Roblox build.</strong> Those are the specific target of the new guidance, Roblox says it will actively seek to block their distribution, and they typically ask for your Roblox credentials &mdash; which Rovian never does.</li>
+        <li><strong>Only use official Rovian builds</strong> from <a href="https://github.com/getrovian/rovian/releases">GitHub Releases</a>. Anyone offering a &ldquo;patched&rdquo; Rovian or a tool claiming to bypass Roblox's rules is not us, and we can't vouch for it.</li>
+        <li><strong>Never share your Roblox password, PIN, session cookies or two-factor codes</strong> with anyone or any tool.</li>
+      </ul>
+
+      <h3>Tell us what you experience</h3>
+      <p>If Roblox shows you a warning, blocks Rovian from starting, or refuses to let you join a game, please open an issue or a discussion at <a href="https://github.com/getrovian/rovian">github.com/getrovian/rovian</a> with the exact message and your Rovian version, with any personal information removed. Reports help us keep this page accurate for everyone. For security problems, use the private route in our <a href="security.html">Security Policy</a> instead.</p>
+
+      <h2 id="timeline">Timeline</h2>
+      <div class="table-wrap">
+        <table class="timeline-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">What happened</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>May 6, 2025</strong></td>
+              <td>Roblox publishes <a href="https://devforum.roblox.com/t/an-update-on-automated-action-against-modified-clients/3640609">&ldquo;An Update on Automated Action Against Modified Clients&rdquo;</a>, saying accounts detected using modified clients may face action up to termination. Its FAQ says bootstrapping apps like Bloxstrap shouldn't be affected &ldquo;right now&rdquo; as they do not modify the client binary, while noting third-party software is not officially supported.</td>
+            </tr>
+            <tr>
+              <td><strong>December 11, 2026</strong></td>
+              <td>Roblox publishes <a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773">&ldquo;A Reminder About Third-Party Apps, Launchers, and Extensions&rdquo;</a> and the support article <a href="https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account">&ldquo;Third-Party Programs and Your Roblox Account&rdquo;</a>, listing allowed and prohibited third-party behaviours and singling out alternative clients.</td>
+            </tr>
+            <tr>
+              <td><strong>December 14, 2026</strong></td>
+              <td>Corestrap maintainer pizzaboxer publishes the original notice, <a href="https://corestrap.app/newsletter/2026-12-14-what-robloxs-new-policies-mean-for-us/">&ldquo;What Roblox's new policies mean for us&rdquo;</a>. The article says there has been no direct word from Roblox, identifies asset replacement and local log reading as its two main concerns, and says that while everything is uncertain the author currently believes it is fine to keep using Corestrap. For anyone concerned, it suggests disabling activity tracking and clearing mods, or stopping use for now.</td>
+            </tr>
+            <tr>
+              <td><strong>December 24, 2026</strong></td>
+              <td>Rovian publishes this explainer. Roblox has not published further formal guidance naming Rovian or other launchers.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="sources">Sources and updates</h2>
+      <p>This article is based on the following public sources, all accessed on December 24, 2026:</p>
+      <ul>
+        <li><a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773">Roblox Developer Forum &mdash; A Reminder About Third-Party Apps, Launchers, and Extensions</a> (December 11, 2026)</li>
+        <li><a href="https://en.help.roblox.com/hc/en-us/articles/56300668614548-Third-Party-Programs-and-Your-Roblox-Account">Roblox Support &mdash; Third-Party Programs and Your Roblox Account</a></li>
+        <li><a href="https://devforum.roblox.com/t/an-update-on-automated-action-against-modified-clients/3640609">Roblox Developer Forum &mdash; An Update on Automated Action Against Modified Clients</a> (May 6, 2025)</li>
+        <li><a href="https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use">Roblox Support &mdash; Roblox Terms of Use</a></li>
+        <li><a href="https://en.help.roblox.com/hc/en-us/articles/24275616578708-Anti-cheat-Messages">Roblox Support &mdash; Anti-cheat Messages</a></li>
+        <li><a href="https://corestrap.app/newsletter/2026-12-14-what-robloxs-new-policies-mean-for-us/">Corestrap &mdash; What Roblox's new policies mean for us</a> (December 14, 2026), the original notice, linked for context. Corestrap is a separate project and its views are its own.</li>
+      </ul>
+      <p>This is a developing story. We will update this page &mdash; and note the change here &mdash; if Roblox publishes further clarification, if we change Rovian's defaults or features in response, or if we learn something that corrects what is written above.</p>
+
+      <p class="legal-note"><strong>Last updated:</strong> December 24, 2026. This article is general information about Roblox's published rules, not legal advice, and it is not endorsed by or written on behalf of Roblox Corporation. Roblox decides how its Terms apply. See also our <a href="faq.html">FAQ</a>, <a href="privacy.html">Privacy Policy</a>, <a href="terms.html">Terms of Service</a> and <a href="security.html">Security Policy</a>.</p>
+
+      <p class="to-top"><a href="#main">Back to top</a></p>
+    </div>
+  </article>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href="index.html">
+        <img src="assets/Logo-variant.png" alt="" width="22" height="22">
+        <span>Rovian</span>
+      </a>
+      <p class="footer-tagline">A desktop launcher and library for Roblox experiences. Free and open source under the MIT license.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ &amp; help</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian/releases">Releases</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+      <a href="licenses.html">Licenses &amp; notices</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-heading">Project</h2>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+      <a href="https://github.com/getrovian/rovian/issues">Report an issue</a>
+      <a href="security.html">Security</a>
+      <a href="https://github.com/getrovian/rovian/discussions">Discussions</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="disclaimer">
+      Rovian is a third-party project. It is not affiliated with, endorsed by, or
+      sponsored by Roblox Corporation, and it is not affiliated with the Corestrap
+      or Bloxstrap projects. Roblox is a trademark of Roblox Corporation. Other
+      names are trademarks of their respective owners.
+    </p>
+    <p class="footer-fine">© 2026 Rovian contributors · MIT licensed · This site uses no cookies or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

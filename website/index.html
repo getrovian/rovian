@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rovian — a desktop launcher and library for Roblox experiences</title>
+  <meta name="description" content="Rovian keeps the Roblox experiences you play in one library. Save them, find new ones, and launch them with updates, mods and fast flags handled for you.">
+  <meta name="theme-color" content="#c21e77" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120f15" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Rovian">
+  <meta property="og:title" content="Rovian — a desktop launcher and library for Roblox experiences">
+  <meta property="og:description" content="Save the Roblox experiences you play, find new ones, and launch them through a bootstrapper that handles updates, mods and fast flags. Free and open source.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/Logo-variant.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html" aria-label="Rovian home">
+      <img src="assets/Logo-variant.png" alt="" width="28" height="28">
+      <span>Rovian</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Desktop launcher for Roblox experiences</p>
+        <h1>Keep the experiences you play in one place.</h1>
+        <p class="lead">
+          Rovian is a launcher and library for Roblox. Save the experiences you
+          play, find new ones, and start them through a bootstrapper that handles
+          updates, mods and fast flags for you.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/getrovian/rovian/releases">Download for Windows</a>
+          <a class="btn btn-secondary" href="https://github.com/getrovian/rovian">View on GitHub</a>
+        </div>
+        <ul class="trust">
+          <li>No telemetry</li>
+          <li>Local library</li>
+          <li>Open source under MIT</li>
+        </ul>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="assets/Logo_gradient.png" alt="" width="420" height="420">
+      </div>
+    </div>
+  </section>
+
+  <aside class="news-banner" aria-label="Latest news">
+    <div class="wrap">
+      <span class="news-tag">News</span>
+      <p><strong>Roblox has new rules for third-party launchers and alternative clients.</strong> Here is what the December 2026 announcement says and what it means for Rovian.</p>
+      <a href="news.html">Read the update &rarr;</a>
+    </div>
+  </aside>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>What Rovian does</h2>
+        <p>A small, focused launcher. No news feed, no telemetry, no clutter.</p>
+      </header>
+
+      <ul class="feature-grid">
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          </span>
+          <h3>Home</h3>
+          <p>Recently played, favorites and recently added experiences, plus a short discovery strip.</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          </span>
+          <h3>Library</h3>
+          <p>Save an experience by Roblox link or place ID. Mark favorites, filter and sort the list.</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+          </span>
+          <h3>Discovery</h3>
+          <p>Browse categories and search results from the public Roblox catalog. No account needed.</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h8"/></svg>
+          </span>
+          <h3>Details</h3>
+          <p>Banner, creator, description and live stats for each experience. Start it in one click.</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></svg>
+          </span>
+          <h3>Launching</h3>
+          <p>Rovian starts Roblox through its own bootstrapper, built from Corestrap. Updates, mods and fast flags still work.</p>
+        </li>
+        <li class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h4"/><path d="M12 12h8"/><circle cx="10" cy="12" r="2"/><path d="M4 18h10"/><path d="M18 18h2"/><circle cx="16" cy="18" r="2"/></svg>
+          </span>
+          <h3>Settings</h3>
+          <p>Pick a light or dark theme, set startup and launch behavior. Advanced options open the full Corestrap settings.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap split">
+      <div>
+        <h2>Built on Corestrap</h2>
+        <p>
+          Rovian uses the Corestrap source tree as its base, so the bootstrapper,
+          the fast flag manager, the mod presets and Discord Rich Presence come
+          from a project that has been in use for years.
+        </p>
+        <p>
+          Rovian keeps the parts you need and drops the rest. Usage stats and log
+          uploads are off. Your library, history and settings stay on your PC in
+          plain JSON files.
+        </p>
+      </div>
+      <ul class="facts">
+        <li><strong>Local data.</strong> Library and settings are stored in your Rovian install folder.</li>
+        <li><strong>No tracking.</strong> Rovian does not send usage data or logs.</li>
+        <li><strong>Your Roblox account.</strong> Sign-in still happens in the Roblox client.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="good-to-know">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>Good to know</h2>
+        <p>A launcher should be clear about what it does — and what it leaves to Roblox.</p>
+      </header>
+
+      <ul class="note-grid">
+        <li class="note">
+          <h3>It launches; it doesn't install games</h3>
+          <p>Rovian never downloads or installs individual experiences. Your library stores references — name, IDs, icon, creator and play history — and Play asks the Roblox client to join through a standard deep link.</p>
+        </li>
+        <li class="note">
+          <h3>Your Roblox account stays with Roblox</h3>
+          <p>Rovian doesn't ask for your password or manage sign-in. Authentication and gameplay all happen inside the official Roblox client.</p>
+        </li>
+        <li class="note">
+          <h3>No telemetry, no ads</h3>
+          <p>Rovian does not send usage statistics or upload logs. Your library, settings and history live in plain JSON files on your PC. This website sets no cookies and runs no analytics.</p>
+        </li>
+        <li class="note">
+          <h3>Open source, MIT licensed</h3>
+          <p>The source code is on GitHub. You can inspect what the launcher does, report issues, or build it yourself. See the <a href="licenses.html">licenses and notices</a> page for attribution.</p>
+        </li>
+      </ul>
+      <p class="section-link"><a href="faq.html">Read the FAQ and help →</a></p>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="download">
+    <div class="wrap">
+      <div class="download-card">
+        <div class="download-brand">
+          <picture>
+            <source srcset="assets/Wordmark_white.png" media="(prefers-color-scheme: dark)">
+            <img src="assets/Wordmark_black.png" alt="Rovian" width="260" height="56">
+          </picture>
+          <p>Rovian for Windows</p>
+        </div>
+        <div class="download-copy">
+          <h2>Download Rovian</h2>
+          <p>Get the latest build from GitHub Releases. On a first run, the installer registers Rovian as your Roblox protocol handler and creates shortcuts.</p>
+          <ul class="requirements">
+            <li>Windows 10 or newer</li>
+            <li>Roblox Player installed (or let Rovian's bootstrapper install it on first launch)</li>
+            <li>Latest build from GitHub Releases</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/getrovian/rovian/releases">Download for Windows</a>
+            <a class="btn btn-secondary" href="https://github.com/getrovian/rovian/discussions">Ask a question</a>
+          </div>
+          <p class="fine">
+            By downloading or using Rovian you agree to the
+            <a href="terms.html">Terms of Service</a> and acknowledge the
+            <a href="privacy.html">Privacy Policy</a>.
+            Rovian is free and open source. Only download it from this project's GitHub Releases.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href="index.html">
+        <img src="assets/Logo-variant.png" alt="" width="22" height="22">
+        <span>Rovian</span>
+      </a>
+      <p class="footer-tagline">A desktop launcher and library for Roblox experiences. Free and open source under the MIT license.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ &amp; help</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian/releases">Releases</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+      <a href="licenses.html">Licenses &amp; notices</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-heading">Project</h2>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+      <a href="https://github.com/getrovian/rovian/issues">Report an issue</a>
+      <a href="security.html">Security</a>
+      <a href="https://github.com/getrovian/rovian/discussions">Discussions</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="disclaimer">
+      Rovian is a third-party project. It is not affiliated with, endorsed by, or
+      sponsored by Roblox Corporation, and it is not affiliated with the Corestrap
+      or Bloxstrap projects. Roblox is a trademark of Roblox Corporation. Other
+      names are trademarks of their respective owners.
+    </p>
+    <p class="footer-fine">© 2026 Rovian contributors · MIT licensed · This site uses no cookies or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

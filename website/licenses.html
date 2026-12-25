@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licenses &amp; notices — Rovian</title>
+  <meta name="description" content="Licenses, attribution and third-party notices for Rovian and the open-source components it uses.">
+  <meta name="theme-color" content="#c21e77" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120f15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/Logo-variant.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html" aria-label="Rovian home">
+      <img src="assets/Logo-variant.png" alt="" width="28" height="28">
+      <span>Rovian</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Legal</p>
+      <h1>Licenses &amp; notices</h1>
+      <p class="lead">Rovian is open source, and it is built on the work of other open-source projects. This page lists the licenses and attributions that apply to Rovian and the third-party components it uses.</p>
+      <p class="doc-meta">Last updated: December 24, 2026</p>
+    </div>
+  </div>
+
+  <section class="doc-section">
+    <div class="wrap doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>
+          <li><a href="#rovian">1. Rovian and Corestrap</a></li>
+          <li><a href="#wpf-ui">2. WPF UI</a></li>
+          <li><a href="#components">3. Components and libraries</a></li>
+          <li><a href="#fonts">4. Fonts</a></li>
+          <li><a href="#trademarks">5. Trademarks</a></li>
+          <li><a href="#branding">6. Rovian branding</a></li>
+          <li><a href="#source">7. Source and full texts</a></li>
+        </ul>
+      </nav>
+
+      <article class="prose">
+        <div class="callout">
+          <p class="callout-title">Not affiliated</p>
+          <p>Rovian is a third-party project. It is not affiliated with, endorsed by or sponsored by Roblox Corporation, Corestrap or Bloxstrap. Roblox is a trademark of Roblox Corporation.</p>
+        </div>
+
+        <h2 id="rovian">1. Rovian and Corestrap (MIT License)</h2>
+        <p>Rovian is built on the Corestrap source tree, a fork of Bloxstrap. Rovian and the upstream code are distributed under the MIT License. The license text retained in the Rovian repository is reproduced below.</p>
+        <pre class="license-text">MIT License
+
+Copyright (c) 2022 pizzaboxer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        <p>This notice is kept as required by the MIT License. Rovian's changes, additions and branding are contributed by the Rovian contributors under the same license.</p>
+
+        <h2 id="wpf-ui">2. WPF UI (MIT License)</h2>
+        <p>The Rovian interface uses a vendored copy of WPF UI by Leszek Pomianowski and the WPF UI contributors. WPF UI is licensed under the MIT License (the license text is reproduced in section 1, with the copyright notice below).</p>
+        <pre class="license-text">MIT License
+
+Copyright (c) 2021-2022 Leszek Pomianowski and WPF UI Contributors.
+https://dev.lepo.co/</pre>
+        <p>Project: <a href="https://github.com/lepoco/wpfui">github.com/lepoco/wpfui</a>.</p>
+
+        <h2 id="components">3. Bundled components and libraries</h2>
+        <p>Rovian uses the following open-source components. The table lists their primary use and the license they are distributed under. Full license texts are available from the projects or at the links in section 7.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Component</th>
+                <th scope="col">Used for</th>
+                <th scope="col">License</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Corestrap / Bloxstrap (upstream)</td>
+                <td>Foundation: Roblox bootstrapper, fast flags, mod presets, integrations, settings and more</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>WPF UI (vendored fork)</td>
+                <td>Window chrome, navigation, dialog controls, icons and themes</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>AvalonEdit</td>
+                <td>Editing fast flags as text</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>CommunityToolkit.Mvvm</td>
+                <td>View-model and observable properties</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>DiscordRichPresence (DiscordRPC)</td>
+                <td>Discord Rich Presence integration</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>Markdig</td>
+                <td>Rendering Markdown text in dialogs and settings</td>
+                <td>BSD-2-Clause</td>
+              </tr>
+              <tr>
+                <td>Microsoft.Windows.CsWin32</td>
+                <td>Generating Windows API bindings at build time</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>securifybv.ShellLink</td>
+                <td>Creating and reading Windows shortcuts</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>SharpZipLib</td>
+                <td>ZIP archive handling</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>SimpleFeedReader</td>
+                <td>Feed parsing retained from the Corestrap base</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>XamlAnimatedGif</td>
+                <td>Animated GIF playback in the interface</td>
+                <td>Apache-2.0</td>
+              </tr>
+              <tr>
+                <td>Newtonsoft.Json</td>
+                <td>JSON parsing used by the Discord library</td>
+                <td>MIT</td>
+              </tr>
+              <tr>
+                <td>.NET runtime, WPF and Windows Forms</td>
+                <td>Application runtime and desktop framework (Microsoft)</td>
+                <td>MIT</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Components may carry their own copyright notices and license terms in addition to those listed here. Nothing in this table limits the terms of the actual license of each component.</p>
+
+        <h2 id="fonts">4. Fonts</h2>
+        <p>Rovian bundles two fonts for its interface: <strong>Noto Sans Thai</strong> and <strong>Rubik</strong>. This website also self-hosts <strong>Montserrat</strong> (a variable font, weights 400 to 800, used for headings, navigation and labels) and <strong>Questrial</strong> (used for body copy), so its pages render consistently without contacting a third-party font service. All of them are distributed under the <a href="https://openfontlicense.org/">SIL Open Font License, Version 1.1</a>. The fonts are used under that license and are not sold on their own.</p>
+
+        <h2 id="trademarks">5. Roblox and other trademarks</h2>
+        <p>Roblox, Roblox Studio, Roblox Player, the Roblox logo and related marks are trademarks of Roblox Corporation. Rovian is not affiliated with, endorsed by or sponsored by Roblox Corporation. Rovian uses publicly available Roblox web APIs and the Roblox client installed on your PC; it does not claim any rights in Roblox's software, services or content.</p>
+        <p>Discord is a trademark of Discord Inc. GitHub is a trademark of GitHub, Inc. Other product, company and service names mentioned on this site or in the app are trademarks or registered trademarks of their respective owners. They are used only to identify the third-party services Rovian works with.</p>
+
+        <h2 id="branding">6. Rovian branding</h2>
+        <p>The MIT License covers Rovian's source code. The Rovian name, logo, wordmark and the design of this website identify the Rovian project. If you reuse the source code, you are welcome to do so under the MIT License, but please do not present modified builds as official Rovian releases or use the Rovian branding in a way that could confuse people about affiliation.</p>
+
+        <h2 id="source">7. Source and full texts</h2>
+        <p>Rovian's source, its LICENSE file and component notices are in the repository at <a href="https://github.com/getrovian/rovian">github.com/getrovian/rovian</a>. Standard license texts can also be found at:</p>
+        <ul>
+          <li><a href="https://opensource.org/license/mit">MIT License</a></li>
+          <li><a href="https://opensource.org/license/bsd-2-clause">BSD 2-Clause License</a></li>
+          <li><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></li>
+          <li><a href="https://openfontlicense.org/">SIL Open Font License 1.1</a></li>
+        </ul>
+        <p>If you believe a component is credited incorrectly or a notice is missing, please open an issue at <a href="https://github.com/getrovian/rovian/issues">github.com/getrovian/rovian/issues</a>.</p>
+
+        <p class="legal-note">See also: <a href="terms.html">Terms of Service</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="acceptable-use.html">Acceptable Use Policy</a> &middot; <a href="security.html">Security Policy</a></p>
+
+        <p class="to-top"><a href="#main">Back to top</a></p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href="index.html">
+        <img src="assets/Logo-variant.png" alt="" width="22" height="22">
+        <span>Rovian</span>
+      </a>
+      <p class="footer-tagline">A desktop launcher and library for Roblox experiences. Free and open source under the MIT license.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ &amp; help</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian/releases">Releases</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+      <a href="licenses.html">Licenses &amp; notices</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-heading">Project</h2>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+      <a href="https://github.com/getrovian/rovian/issues">Report an issue</a>
+      <a href="security.html">Security</a>
+      <a href="https://github.com/getrovian/rovian/discussions">Discussions</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="disclaimer">
+      Rovian is a third-party project. It is not affiliated with, endorsed by, or
+      sponsored by Roblox Corporation, and it is not affiliated with the Corestrap
+      or Bloxstrap projects. Roblox is a trademark of Roblox Corporation. Other
+      names are trademarks of their respective owners.
+    </p>
+    <p class="footer-fine">© 2026 Rovian contributors · MIT licensed · This site uses no cookies or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

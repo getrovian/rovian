@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ &amp; help — Rovian</title>
+  <meta name="description" content="Answers about Rovian: what it is, how launching and the library work, where discovery data comes from, privacy, troubleshooting and building from source.">
+  <meta name="theme-color" content="#c21e77" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120f15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/Logo-variant.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html" aria-label="Rovian home">
+      <img src="assets/Logo-variant.png" alt="" width="28" height="28">
+      <span>Rovian</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html" aria-current="page">FAQ</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Help</p>
+      <h1>Frequently asked questions</h1>
+      <p class="lead">What Rovian is, how the library and launching work, where the data comes from, what stays on your PC, and what to do when something goes wrong.</p>
+      <p class="doc-meta">Can't find an answer? Ask in <a href="https://github.com/getrovian/rovian/discussions">GitHub Discussions</a> or <a href="https://github.com/getrovian/rovian/issues">open an issue</a>.</p>
+    </div>
+  </div>
+
+  <section class="doc-section">
+    <div class="wrap faq-layout">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>
+          <li><a href="#about">About Rovian</a></li>
+          <li><a href="#library">Library &amp; launching</a></li>
+          <li><a href="#discovery">Discovery &amp; data</a></li>
+          <li><a href="#customization">Customization &amp; integrations</a></li>
+          <li><a href="#privacy">Privacy &amp; data</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+          <li><a href="#project">Building &amp; contributing</a></li>
+        </ul>
+      </nav>
+
+      <div class="faq-content">
+
+        <section class="faq-group" id="about">
+          <h2>About Rovian</h2>
+
+          <details class="faq">
+            <summary>What is Rovian?</summary>
+            <div class="faq-answer">
+              <p>Rovian is a desktop launcher and library for Roblox experiences on Windows. It gives you a Home page with recently played, favorites, recently added, quick launch and a discovery strip; a Library you control; Discovery and search from Roblox's public catalog; experience detail pages; and Settings. Experiences start through Rovian's own bootstrapper, built on the Corestrap codebase, so Roblox updates, fast flags, mod presets and Discord Rich Presence keep working.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Is Rovian free?</summary>
+            <div class="faq-answer">
+              <p>Yes. Rovian is free and open source under the MIT License. There are no ads, paid tiers or accounts. Official builds are published on <a href="https://github.com/getrovian/rovian/releases">GitHub Releases</a>; if someone sells you Rovian or bundles it with paid junk, that is not an official release.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>How is Rovian related to Corestrap and Bloxstrap?</summary>
+            <div class="faq-answer">
+              <p>Rovian uses the Corestrap source tree as its technical foundation; Corestrap itself is a fork of Bloxstrap. Rovian reuses the bootstrapper, Roblox install and update logic, protocol handling, fast flags, mod presets, integrations and settings system, rebrands the app as Rovian, adds the Home, Library, Discovery and Details screens, and removes analytics, log uploading and the news feed.</p>
+              <p>Rovian is not affiliated with or endorsed by the Corestrap or Bloxstrap projects.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Is Rovian affiliated with Roblox?</summary>
+            <div class="faq-answer">
+              <p>No. Rovian is a third-party project. It is not affiliated with, endorsed by or sponsored by Roblox Corporation, and Roblox is a trademark of Roblox Corporation. You still need your own Roblox account, and your use of Roblox is governed by Roblox's own terms and privacy policy.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What does Roblox's new policy on third-party apps mean for Rovian?</summary>
+            <div class="faq-answer">
+              <p>On December 11, 2026, Roblox published guidance saying third-party launchers, bootstrappers and extensions must follow its Terms of Use, that alternative clients are prohibited and that it will actively seek to block their distribution. Rovian is not an alternative client &mdash; it launches the official Roblox client &mdash; but some optional features inherited from Corestrap, such as mod presets and custom themes, and activity tracking that reads Roblox's local log files, overlap with behaviours Roblox now lists as violations. Our <a href="news.html">news explainer</a> has a feature-by-feature breakdown and what you can turn off.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What do I need to run Rovian?</summary>
+            <div class="faq-answer">
+              <p>Windows 10 or newer. Prebuilt releases are framework-dependent, so they need the .NET 6 Desktop Runtime (or install the .NET 6 SDK or newer if you want to build Rovian yourself). You also need Roblox Player &mdash; Rovian's bootstrapper can install or update it for you &mdash; and an internet connection for discovery, metadata and launching.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Is there a macOS or Linux version?</summary>
+            <div class="faq-answer">
+              <p>No. Rovian is a Windows desktop app built with WPF on .NET 6, and there is currently no macOS or Linux version.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Is Rovian safe to use?</summary>
+            <div class="faq-answer">
+              <p>Rovian is open source under the MIT License, so you or anyone else can inspect what it does or build it from source. It has no telemetry or log uploads, and the only services it contacts are described in the <a href="privacy.html">Privacy Policy</a>. Download it only from the official GitHub Releases, since modified builds from other sources could add anything. No software can be guaranteed perfectly secure; see the <a href="security.html">Security Policy</a> for reporting issues.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Does Rovian work offline?</summary>
+            <div class="faq-answer">
+              <p>Your library list and settings are stored locally and can be opened without a connection. Most other things need the internet: discovery and search, loading experience details and thumbnails, installing or updating Roblox, and launching and playing Roblox itself.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="faq-group" id="library">
+          <h2>Library &amp; launching</h2>
+
+          <details class="faq">
+            <summary>How do I add an experience to my library?</summary>
+            <div class="faq-answer">
+              <p>Open <strong>Library</strong> and choose <strong>Add experience</strong>. Paste a Roblox game link (for example <code>https://www.roblox.com/games/...</code>), a games/start link, a <code>roblox://</code> URI or just the numeric place ID. Rovian looks the experience up through Roblox's public APIs and saves its name, creator, description, icon, thumbnail and stats to your library. You can also use the add button on cards in Discovery and on the details page.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Does Rovian download or install experiences?</summary>
+            <div class="faq-answer">
+              <p>No. Roblox does not allow third-party launchers to install or own individual experiences locally. Rovian only stores references (IDs, names, creator, images, stats and your play history) and asks the Roblox client to join through the standard <code>roblox://experiences/start?placeId=...</code> link. The experience itself is streamed by Roblox inside the Roblox client.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What happens when I press Play?</summary>
+            <div class="faq-answer">
+              <p>Rovian starts a new Rovian process with the Roblox player arguments for the experience's deep link. That process runs the Corestrap-derived bootstrapper, which checks for and applies Roblox updates, applies any fast flags or mods you configured, and hands the link to the Roblox client. Rovian records the play time and count in your library, and keeps the launcher window open. If the new process cannot start, Rovian falls back to the Windows protocol handler; if that also fails, it shows an error message.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Do I sign in to Roblox inside Rovian?</summary>
+            <div class="faq-answer">
+              <p>No. Rovian has no Roblox login and never sees your Roblox password. Signing in happens in the official Roblox client (or on roblox.com in your browser). Rovian only sends the join request to the client.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Can I join a private server or a friend from Rovian?</summary>
+            <div class="faq-answer">
+              <p>The Play button starts the experience through its standard public place link. Private servers, specific server instances and joining friends are handled inside the Roblox client or on roblox.com, not from Rovian's library.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Why did Roblox open instead of Rovian when I clicked a game link?</summary>
+            <div class="faq-answer">
+              <p>Rovian registers itself as the handler for <code>roblox</code> and <code>roblox-player</code> links when it is installed and again when its bootstrapper runs. Another Roblox launcher or a Roblox update can take those associations back. Open Rovian and press Play once, or run the Rovian installer again, to restore them. Uninstalling Rovian restores the official Roblox launcher if Roblox is still installed.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What do favorites, last played and play count mean?</summary>
+            <div class="faq-answer">
+              <p>They are Rovian's own local metadata. Favoriting an experience in Rovian stores a flag in your local library and does not change your Roblox account favorites. Last played and play count are updated when you start an experience from Rovian. Removing an experience from your library only deletes it from Rovian's list; nothing on Roblox is affected.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Where is my library stored, and can I back it up?</summary>
+            <div class="faq-answer">
+              <p>In <code>Library.json</code> inside Rovian's install folder &mdash; <code>%LOCALAPPDATA%\Rovian\Library.json</code> by default, or whichever folder you chose during setup. It is plain JSON, so you can copy it as a backup. There is no cloud sync; if you delete the file or the folder, your favorites and play history are gone.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What if an experience fails to start or has been taken down?</summary>
+            <div class="faq-answer">
+              <p>Experiences can be removed, renamed or restricted by Roblox at any time. Rovian shows a message when launching fails or when it cannot load metadata, and keeps the launcher open. You can also open the experience's page on Roblox from the details page. If launch failures continue for every experience, see the troubleshooting section below.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="faq-group" id="discovery">
+          <h2>Discovery &amp; data</h2>
+
+          <details class="faq">
+            <summary>Where does Discovery get its data?</summary>
+            <div class="faq-answer">
+              <p>All from public Roblox services, fetched directly by your PC: Roblox's Explore endpoints for categories and their contents, Roblox's Search endpoint for searches, and Roblox's games, votes and thumbnail endpoints for details, ratings, icons and banners. There is no Rovian server and no Roblox sign-in involved, and nothing is made up. If Roblox's services are unavailable, Discovery shows an error card with a retry button instead of placeholder data.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Why is an experience missing from Discovery or search?</summary>
+            <div class="faq-answer">
+              <p>Roblox decides what appears in its Explore categories and search results. Availability can depend on region, maturity and age settings, whether the experience is listed publicly, and how Roblox ranks it. Rovian does not bypass any of those restrictions. You can still search for the experience, or add it directly by link or place ID if you know it.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Does Rovian use my Roblox account for recommendations?</summary>
+            <div class="faq-answer">
+              <p>No. Rovian's Discovery and search use Roblox's public endpoints without signing in, so they cannot see your Roblox account, your inventory, your cloud favorites or personalized recommendations. The lists you see are the same public lists any anonymous request gets, and may still differ from the Roblox app because of Roblox's own experiments and regional catalogs.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Why do icons, thumbnails, player counts or votes sometimes look outdated?</summary>
+            <div class="faq-answer">
+              <p>That data comes from Roblox's public APIs and changes constantly. Discovery keeps some results cached for the current session to avoid making extra requests, and thumbnails are loaded from Roblox's image service. If an image is missing, Roblox may not have one for that experience or the request failed, and Rovian shows a placeholder. Reopen the page or restart Rovian to fetch fresh data.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What does the search box in the title bar do?</summary>
+            <div class="faq-answer">
+              <p>It sends your query to Roblox's public search service and shows matching experiences. From the results you can open an experience's details, start it, or add it to your library. Roblox controls the ranking and availability of the results.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="faq-group" id="customization">
+          <h2>Customization &amp; integrations</h2>
+
+          <details class="faq">
+            <summary>What is in Advanced settings?</summary>
+            <div class="faq-answer">
+              <p>The <strong>Advanced settings</strong> button in Rovian's Settings opens the Corestrap-derived settings window. It includes Integrations (activity tracking, Discord Rich Presence, server details), Behaviour, Mods presets, Fast Flags, Appearance and custom themes, Shortcuts, and a Rovian page with app information and export options. It is the same code that Corestrap used, rebranded and opened inside Rovian.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Are mods and fast flags allowed by Roblox?</summary>
+            <div class="faq-answer">
+              <p>Roblox's December 2026 guidance on third-party apps lists replacing in-app assets such as custom UI themes, cursors or fonts as a violation of its Terms, and only allows allowlisted local performance settings. Rovian still includes mod presets and fast flags for local customization, but whether a particular change is acceptable is your call and your responsibility: follow Roblox's Terms of Use and Community Standards, and never use these tools to cheat, exploit or disrupt other players. Roblox does not endorse these modifications, and updates to Roblox may break them. Our <a href="news.html">news explainer</a> covers the details.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>How does Discord Rich Presence work?</summary>
+            <div class="faq-answer">
+              <p>When activity tracking and Discord Rich Presence are enabled, Rovian detects which experience you joined by reading Roblox's local log files, then sends presence details to your local Discord client so your Discord profile can show what you are playing. You can turn Discord Rich Presence or activity tracking off in Settings or Integrations. Options such as showing your account name or server details are off unless you enable them.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What is &ldquo;Show server details&rdquo;, and why does it contact ipinfo.io?</summary>
+            <div class="faq-answer">
+              <p>When <strong>Show server details</strong> is enabled in Integrations (with activity tracking on), Rovian looks up the geographic region of the game server's IP address so it can show where the server is located. That lookup sends the game server's IP address to ipinfo.io, which also sees your IP address as the requester. Turn off Show server details to stop the lookup. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Can I change the theme?</summary>
+            <div class="faq-answer">
+              <p>Yes. In <strong>Settings</strong> you can choose System, Dark or Light under Appearance; the change applies immediately and is kept when you click Save. Custom themes and more appearance options are in Advanced settings under Appearance.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Why is there no news feed?</summary>
+            <div class="faq-answer">
+              <p>Corestrap and Bloxstrap had an optional news feed backed by a hosted service. Rovian removed it: the launcher is meant to be a library and discovery tool, not a news reader, and removing it means fewer third-party requests and no dependency on a Rovian server.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="faq-group" id="privacy">
+          <h2>Privacy &amp; data</h2>
+
+          <details class="faq">
+            <summary>Does Rovian collect telemetry or usage data?</summary>
+            <div class="faq-answer">
+              <p>No. The analytics and log-upload features from Corestrap are disabled, and there is no Rovian backend, no advertising and no selling of data. This website also sets no cookies and runs no analytics. The <a href="privacy.html">Privacy Policy</a> lists every file Rovian stores and every service it may contact.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What data does Rovian store, and where?</summary>
+            <div class="faq-answer">
+              <p>In Rovian's install folder (by default <code>%LOCALAPPDATA%\Rovian</code>) it stores <code>Library.json</code> (saved experiences, favorites, play history), <code>Settings.json</code> (your settings), state files, local diagnostic logs in <code>Logs\</code>, and files for mods, themes, downloads and Roblox versions. It also registers protocol handlers and an uninstall entry under your Windows user account, plus an optional startup entry if you enable Start with Windows. Details are in the <a href="privacy.html">Privacy Policy</a>.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Which servers does Rovian contact?</summary>
+            <div class="faq-answer">
+              <p>Roblox's public web APIs and content delivery networks for catalog, search, details, images, and installing or updating Roblox. GitHub, when &ldquo;Check for Rovian updates&rdquo; is on and for optional custom emoji font downloads. ipinfo.io, only if you enable Show server details and join a game. Discord, through your local Discord client, if Rich Presence is on. Links you click open in your browser. See section 5 of the <a href="privacy.html">Privacy Policy</a> for what each request contains.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Can I turn off online features?</summary>
+            <div class="faq-answer">
+              <p>You can turn off <strong>Check for Rovian updates</strong>, <strong>Activity tracking</strong> and <strong>Discord Rich Presence</strong> in Settings, and <strong>Show server details</strong> in Integrations. There is no telemetry to opt out of. Browsing Discovery, loading details, adding experiences and launching Roblox need Roblox's services, so those features cannot work without contacting Roblox.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Does Rovian see my Roblox password or session?</summary>
+            <div class="faq-answer">
+              <p>No. Rovian never asks for your Roblox username, password, PIN, email or two-factor codes, and it does not read your Roblox session cookies. You sign in only inside the official Roblox client. If any website, program or person asks for your Roblox credentials while claiming to be Rovian, it is not us.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>How do I delete my data?</summary>
+            <div class="faq-answer">
+              <p>Everything Rovian stores is on your PC. Delete files or the whole install folder, or uninstall Rovian through Windows. The uninstaller has a &ldquo;Keep my settings and mods&rdquo; option that is on by default; turn it off to remove them, then delete any remaining files in the install folder. The Rovian project holds no copy of your data to delete.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="faq-group" id="troubleshooting">
+          <h2>Troubleshooting</h2>
+
+          <details class="faq">
+            <summary>Why does Rovian show an installer on first launch?</summary>
+            <div class="faq-answer">
+              <p>On a PC where Rovian is not installed yet, it runs its installer first. The installer copies Rovian to the install folder (by default <code>%LOCALAPPDATA%\Rovian</code>), creates shortcuts if you want them, registers Rovian as a handler for Roblox and Roblox Studio links, and adds an entry so Windows can uninstall it. It is a per-user installation and does not require a separate download.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Rovian won't open or crashes</summary>
+            <div class="faq-answer">
+              <p>Check that you are on Windows 10 or newer and have the .NET 6 Desktop Runtime installed. Try starting <code>Rovian.exe</code> directly from the install folder. Look in the <code>Logs\</code> folder inside the install folder for error details, and in Advanced settings use the Export option to package configuration and logs into a zip if you want to share them. New releases may not be code-signed, so SmartScreen can warn about a fresh download; only run builds you got from the official GitHub Releases.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>How do I update Rovian?</summary>
+            <div class="faq-answer">
+              <p>When &ldquo;Check for Rovian updates&rdquo; is enabled in Settings, Rovian asks GitHub for the latest release before it starts Roblox and, if there is a newer one, downloads and runs it. If you turn that option off, update manually by downloading the latest release from <a href="https://github.com/getrovian/rovian/releases">GitHub Releases</a>. Roblox itself is updated by Rovian's bootstrapper, and background Roblox updates can be turned on in Settings.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Why do logs exist if nothing is uploaded?</summary>
+            <div class="faq-answer">
+              <p>Rovian writes diagnostic logs to <code>Logs\</code> in its install folder so you can troubleshoot problems. They stay on your PC and are never uploaded automatically. You can delete them at any time; if you share them in a bug report, redact anything personal first.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>How do I uninstall Rovian?</summary>
+            <div class="faq-answer">
+              <p>Use Windows Settings &rarr; Apps &rarr; Installed apps &rarr; Rovian &rarr; Uninstall (or run <code>Rovian.exe -uninstall</code>). The uninstaller removes Rovian, restores the official Roblox protocol handlers if Roblox is still installed, and lets you keep or remove your settings and mods. The Roblox installation itself is left alone. If anything remains in the install folder afterwards, you can delete it manually.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>How do I get help or report a bug?</summary>
+            <div class="faq-answer">
+              <p>Open an issue at <a href="https://github.com/getrovian/rovian/issues">github.com/getrovian/rovian/issues</a> with your Rovian version, Windows version, steps to reproduce, what you expected and what happened, plus redacted logs if relevant. Use <a href="https://github.com/getrovian/rovian/discussions">Discussions</a> for questions and ideas. Please report security problems privately as described in the <a href="security.html">Security Policy</a>, not in a public issue.</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="faq-group" id="project">
+          <h2>Building &amp; contributing</h2>
+
+          <details class="faq">
+            <summary>How do I build Rovian from source?</summary>
+            <div class="faq-answer">
+              <p>Install the .NET 6 SDK or newer (the repository's <code>global.json</code> rolls forward to newer SDKs), clone the repository with its submodules (<code>git clone --recursive https://github.com/getrovian/rovian.git</code>), then run <code>dotnet build Bloxstrap/Bloxstrap.csproj</code>. The output is <code>Bloxstrap/bin/Debug/net6.0-windows/Rovian.exe</code>. See <code>README.md</code> and <code>ROVIAN.md</code> in the repository for details.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>Can I contribute?</summary>
+            <div class="faq-answer">
+              <p>Yes. Bug reports, fixes, translations and well-scoped features are welcome through issues, discussions and pull requests on <a href="https://github.com/getrovian/rovian">github.com/getrovian/rovian</a>. Please keep changes focused, make sure the project builds, and explain how you tested them. Contributions are accepted under the project's MIT License.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>What license does Rovian use?</summary>
+            <div class="faq-answer">
+              <p>Rovian is released under the MIT License, with the upstream Corestrap/Bloxstrap copyright notices retained. Bundled libraries and fonts have their own licenses. See <a href="licenses.html">Licenses &amp; notices</a> for the full list and attribution. Roblox's name, client and services remain Roblox's.</p>
+            </div>
+          </details>
+
+          <details class="faq">
+            <summary>I found a security issue &mdash; what should I do?</summary>
+            <div class="faq-answer">
+              <p>Please don't post details in a public issue. Read the <a href="security.html">Security Policy</a> for how to report it privately, what is in scope and what to include. Good-faith reports are welcome.</p>
+            </div>
+          </details>
+        </section>
+
+        <p class="legal-note">Still stuck? Check the <a href="terms.html">Terms of Service</a>, <a href="privacy.html">Privacy Policy</a>, <a href="licenses.html">Licenses &amp; notices</a> and <a href="security.html">Security Policy</a>, or ask in <a href="https://github.com/getrovian/rovian/discussions">GitHub Discussions</a>.</p>
+
+        <p class="to-top"><a href="#main">Back to top</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href="index.html">
+        <img src="assets/Logo-variant.png" alt="" width="22" height="22">
+        <span>Rovian</span>
+      </a>
+      <p class="footer-tagline">A desktop launcher and library for Roblox experiences. Free and open source under the MIT license.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ &amp; help</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian/releases">Releases</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+      <a href="licenses.html">Licenses &amp; notices</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-heading">Project</h2>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+      <a href="https://github.com/getrovian/rovian/issues">Report an issue</a>
+      <a href="security.html">Security</a>
+      <a href="https://github.com/getrovian/rovian/discussions">Discussions</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="disclaimer">
+      Rovian is a third-party project. It is not affiliated with, endorsed by, or
+      sponsored by Roblox Corporation, and it is not affiliated with the Corestrap
+      or Bloxstrap projects. Roblox is a trademark of Roblox Corporation. Other
+      names are trademarks of their respective owners.
+    </p>
+    <p class="footer-fine">© 2026 Rovian contributors · MIT licensed · This site uses no cookies or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

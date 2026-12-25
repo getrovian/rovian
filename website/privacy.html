@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Rovian</title>
+  <meta name="description" content="Privacy Policy for Rovian. Rovian has no accounts, no analytics and no telemetry; your library and settings stay on your PC.">
+  <meta name="theme-color" content="#c21e77" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120f15" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/Logo-variant.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html" aria-label="Rovian home">
+      <img src="assets/Logo-variant.png" alt="" width="28" height="28">
+      <span>Rovian</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Legal</p>
+      <h1>Privacy Policy</h1>
+      <p class="lead">Rovian runs on your computer. We do not have accounts, analytics or servers, and we do not collect or upload your data. This policy explains what is stored locally and which third-party services the app contacts.</p>
+      <p class="doc-meta">Last updated: December 24, 2026 &middot; Covers the Rovian desktop app and this website</p>
+    </div>
+  </div>
+
+  <section class="doc-section">
+    <div class="wrap doc-layout">
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul>
+          <li><a href="#overview">1. Overview</a></li>
+          <li><a href="#scope">2. Scope and who we are</a></li>
+          <li><a href="#not-collected">3. What we do not collect</a></li>
+          <li><a href="#on-device">4. Data stored on your device</a></li>
+          <li><a href="#network">5. When Rovian connects to the internet</a></li>
+          <li><a href="#roblox-account">6. Roblox account and gameplay</a></li>
+          <li><a href="#website">7. This website</a></li>
+          <li><a href="#legal-bases">8. Legal bases</a></li>
+          <li><a href="#transfers">9. International transfers</a></li>
+          <li><a href="#retention">10. Retention and deletion</a></li>
+          <li><a href="#rights">11. Your rights</a></li>
+          <li><a href="#security">12. Security</a></li>
+          <li><a href="#children">13. Children's privacy</a></li>
+          <li><a href="#changes">14. Changes to this policy</a></li>
+          <li><a href="#contact">15. Contact</a></li>
+        </ul>
+      </nav>
+
+      <article class="prose">
+        <div class="callout">
+          <p class="callout-title">The short version</p>
+          <ul>
+            <li>No accounts, no analytics, no telemetry, no log uploads, no ads and no data sales.</li>
+            <li>Your library, favorites, play history and settings are stored in plain JSON files on your PC, by default in <code>%LOCALAPPDATA%\Rovian</code>.</li>
+            <li>Rovian contacts public Roblox services to browse and launch experiences, GitHub to check for updates, and &mdash; only when you enable the related options &mdash; ipinfo.io for server regions and Discord for Rich Presence.</li>
+            <li>We do not operate any server that receives your data. This site sets no cookies and runs no analytics.</li>
+          </ul>
+        </div>
+
+        <h2 id="overview">1. Overview</h2>
+        <p>Rovian is a desktop launcher and library for Roblox experiences, built on the Corestrap source tree. Corestrap and Bloxstrap included optional usage analytics, log uploading and a hosted news feed. In Rovian those services are not used: the upload functions are disabled, the news feed is removed, and no hosted Rovian service exists.</p>
+        <p>Rovian still needs to talk to Roblox's public services to show the catalog, load images, install or update the Roblox client and start experiences. It can also contact a small number of other services for optional features. Those requests are described in section 5.</p>
+
+        <h2 id="scope">2. Scope and who we are</h2>
+        <p>This policy applies to the Rovian desktop application and to this website. Rovian is an open-source project maintained by contributors at <a href="https://github.com/getrovian/rovian">github.com/getrovian/rovian</a> (&ldquo;Rovian&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;). We do not operate a company, user accounts or a backend that stores personal information.</p>
+        <p>When Rovian makes a request to a third-party service from your device, that third party receives the request directly. We never receive a copy of it. This policy does not apply to Roblox, GitHub, ipinfo.io, Discord or any other third-party service; each of those has its own privacy policy.</p>
+
+        <h2 id="not-collected">3. What we do not collect</h2>
+        <p>We do not collect or receive any of the following:</p>
+        <ul>
+          <li>your name, email address, postal address, phone number or contacts;</li>
+          <li>your Roblox username or password, Roblox session cookies, two-factor codes or other Roblox account credentials;</li>
+          <li>usage analytics, telemetry, feature counters, crash reports or log uploads;</li>
+          <li>advertising identifiers or location data;</li>
+          <li>payment or billing information (Rovian is free and has no paid features); or</li>
+          <li>personal information sold, rented or shared with data brokers.</li>
+        </ul>
+        <p>In Rovian, the Corestrap analytics and log-upload routines are no-ops, and the app does not send usage statistics or logs anywhere. Logs written by Rovian stay in your install folder unless you choose to share them yourself.</p>
+
+        <h2 id="on-device">4. Data stored on your device</h2>
+        <p>Rovian stores its data in its install folder &mdash; <code>%LOCALAPPDATA%\Rovian</code> by default, or another folder if you chose one during setup &mdash; and in a few standard Windows locations. None of it is uploaded by Rovian.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">File or location</th>
+                <th scope="col">What it holds</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Library.json</code></td>
+                <td>Experiences you saved or played: universe and place IDs, name, creator, description, icon and thumbnail URLs, genre, vote counts, date added, last played time, play count and favorite flag.</td>
+                <td>Your library, favorites, home page and play history.</td>
+              </tr>
+              <tr>
+                <td><code>Settings.json</code></td>
+                <td>Your preferences: theme, startup, update checks, launch behavior, integrations, fast flags, mod presets and other advanced settings.</td>
+                <td>Remembers how you configured Rovian.</td>
+              </tr>
+              <tr>
+                <td><code>State.json</code>, <code>PlayerState.json</code>, <code>StudioState.json</code></td>
+                <td>App and Roblox install state such as window positions, first-run flags, and Roblox deployment and version information used by the bootstrapper.</td>
+                <td>Window layout and correct Roblox installation and updating.</td>
+              </tr>
+              <tr>
+                <td><code>Logs\</code></td>
+                <td>Local diagnostic logs written while Rovian runs. They can include file paths, Roblox IDs and error details.</td>
+                <td>Troubleshooting. Logs are never uploaded automatically.</td>
+              </tr>
+              <tr>
+                <td><code>Modifications\</code>, <code>CustomThemes\</code>, <code>Downloads\</code>, <code>Versions\</code>, <code>Integrations\</code></td>
+                <td>Roblox files and updates, mod presets, custom themes and bootstrapper customizations that Rovian manages on your PC.</td>
+                <td>Applying mods and fast flags and launching Roblox.</td>
+              </tr>
+              <tr>
+                <td>Windows registry (<code>HKEY_CURRENT_USER</code>)</td>
+                <td>An uninstall entry under <code>Software\Microsoft\Windows\CurrentVersion\Uninstall\Rovian</code>; protocol and file associations for Roblox and Roblox Studio under <code>Software\Classes</code>; a startup entry under <code>Software\Microsoft\Windows\CurrentVersion\Run\Rovian</code> only if &ldquo;Start with Windows&rdquo; is on.</td>
+                <td>So Windows can open Roblox links with Rovian, start Rovian with Windows, and uninstall it.</td>
+              </tr>
+              <tr>
+                <td>Desktop and Start Menu shortcuts</td>
+                <td><code>Rovian.lnk</code> shortcuts created by the installer (unless you untick them).</td>
+                <td>Starting Rovian from Windows.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Rovian also reads files that belong to the Roblox client on your PC: Roblox installation and deployment information to detect and update your Roblox version, and &mdash; when <em>activity tracking</em> is enabled &mdash; Roblox's local log files under <code>%LOCALAPPDATA%\Roblox\logs</code> to detect which experience you joined. That activity data is used locally for history, server information and Discord Rich Presence. Rovian does not copy or upload Roblox logs, and it does not read your Roblox password or session cookies. Roblox's own data is governed by Roblox's privacy policy.</p>
+
+        <h2 id="network">5. When Rovian connects to the internet</h2>
+        <p>Rovian has no backend of its own. The requests below are made directly from your device to the listed service, and each service receives your IP address and standard request headers (such as a User-Agent) as any web request does.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Service contacted</th>
+                <th scope="col">What is sent</th>
+                <th scope="col">How to control it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Browsing Home or Discovery, searching, opening experience details, or adding an experience by ID or link</td>
+                <td>Public Roblox APIs and image services: <code>apis.roblox.com</code>, <code>games.roblox.com</code>, <code>thumbnails.roblox.com</code>, <code>users.roblox.com</code> and related <code>roblox.com</code> endpoints</td>
+                <td>The IDs or search text needed for the request, a random session ID generated when Rovian starts, and standard request data.</td>
+                <td>Needed for these features. Avoid them if you do not want the request sent; Rovian does not proxy them.</td>
+              </tr>
+              <tr>
+                <td>Installing or updating Roblox, or pressing Play</td>
+                <td>Roblox deployment and settings services (<code>clientsettings.roblox.com</code>, <code>clientsettingscdn.roblox.com</code> and related endpoints), Roblox content delivery networks such as <code>setup.rbxcdn.com</code>, and the Roblox client</td>
+                <td>Requests for Roblox packages and settings needed to install or update the client; a <code>roblox://experiences/start</code> link handed to the Roblox client when you press Play; standard request data.</td>
+                <td>Needed to launch Roblox through Rovian. You can use the official Roblox launcher directly instead.</td>
+              </tr>
+              <tr>
+                <td>Starting Roblox while &ldquo;Check for Rovian updates&rdquo; is enabled</td>
+                <td>GitHub (<code>api.github.com</code> and, if a newer release exists, GitHub's release download servers)</td>
+                <td>A request for the latest Rovian release. Rovian identifies itself with a <code>Rovian/&lt;version&gt;</code> User-Agent and sends no library, history or settings data.</td>
+                <td>Turn off &ldquo;Check for Rovian updates&rdquo; in Settings.</td>
+              </tr>
+              <tr>
+                <td>&ldquo;Show server details&rdquo; is enabled and you join a game or open server details</td>
+                <td>ipinfo.io</td>
+                <td>The game server's IP address, so Rovian can show the server's geographic region. ipinfo.io also sees your own IP address as the requester.</td>
+                <td>Turn off &ldquo;Show server details&rdquo; in Integrations. Activity tracking must also be on for automatic lookups.</td>
+              </tr>
+              <tr>
+                <td>Discord Rich Presence is enabled and you launch or play through Rovian</td>
+                <td>Your local Discord client (Discord's local RPC interface)</td>
+                <td>The experience name, place and universe IDs, timestamps and, if you enable those options, your Roblox account name and server details. Discord displays this according to your Discord privacy settings.</td>
+                <td>Turn off &ldquo;Discord Rich Presence&rdquo; in Settings or Integrations. Activity tracking is also required.</td>
+              </tr>
+              <tr>
+                <td>You enable a custom emoji font mod preset</td>
+                <td>GitHub release downloads for <code>selvoxel/rbxcustom-fontemojis</code></td>
+                <td>A request for the font file you selected, with standard request data.</td>
+                <td>Leave the emoji font preset on its default in Mods presets (advanced settings).</td>
+              </tr>
+              <tr>
+                <td>You click a link to GitHub, Roblox, discussions or another site</td>
+                <td>The website you open, in your default browser</td>
+                <td>Whatever your browser sends to that site, under that site's privacy policy.</td>
+                <td>Do not click the link; use a browser with its own privacy settings.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>The Rovian project does not receive copies of these requests or responses and does not combine them with any other data. Third-party providers may log request data under their own privacy policies:</p>
+        <ul>
+          <li>Roblox: <a href="https://www.roblox.com/info/privacy">roblox.com/info/privacy</a></li>
+          <li>GitHub: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a></li>
+          <li>ipinfo.io: <a href="https://ipinfo.io/privacy-policy">ipinfo.io/privacy-policy</a></li>
+          <li>Discord: <a href="https://discord.com/privacy">discord.com/privacy</a></li>
+        </ul>
+
+        <h2 id="roblox-account">6. Roblox account and gameplay</h2>
+        <p>Rovian never asks for your Roblox username, password, PIN, email address or two-factor codes, and it does not read your Roblox session cookies or sign in on your behalf. You sign in inside the official Roblox client. Rovian only asks the client to join an experience through a standard <code>roblox://</code> link.</p>
+        <p>Roblox experiences, purchases, account settings and in-game activity are handled by Roblox under Roblox's Terms of Use and Privacy Policy. Rovian favorites and play history are local to Rovian; they are separate from favorites and history on your Roblox account.</p>
+
+        <h2 id="website">7. This website</h2>
+        <p>This website is a set of static HTML, CSS, image and font files. It sets no cookies, runs no analytics, has no login or comment system, and loads no third-party scripts, fonts, trackers or embeds. Your browser only stores what it normally stores for any website, such as cached files.</p>
+        <p>Like any website, this site is delivered by a hosting provider (typically GitHub Pages). That provider may process standard technical request data such as your IP address, browser type, requested page and time in its server logs under its own privacy statement. We do not receive or use those logs to identify you. External links on this site take you to services governed by their own policies.</p>
+
+        <h2 id="legal-bases">8. Legal bases</h2>
+        <p>If you are in the European Economic Area, the United Kingdom or Switzerland, data protection law requires a legal basis for processing personal data. The Rovian project does not receive your personal data; the requests described in section 5 go directly from your device to third parties. To the extent a legal basis is relevant to the choices you make in the app, we rely on:</p>
+        <ul>
+          <li><strong>Legitimate interests</strong> in providing a working launcher you chose to use &mdash; contacting Roblox's public services to display catalog information, images and experience details, and to install or start the Roblox client at your request; and</li>
+          <li><strong>Your consent or activation</strong> for optional features such as Discord Rich Presence, server details lookup and optional mod downloads. You can turn these off at any time in Settings or Integrations.</li>
+        </ul>
+        <p>Third-party providers are responsible for their own processing and legal bases under their own privacy policies.</p>
+
+        <h2 id="transfers">9. International transfers</h2>
+        <p>We do not transfer personal data because we do not receive it. The third-party services Rovian contacts operate globally, so requests made from your device may be processed outside your country, including in the United States. Those transfers are handled by the relevant provider under its own terms and safeguards.</p>
+
+        <h2 id="retention">10. Retention and deletion</h2>
+        <p>We hold no data about you to retain. Data on your device stays there until you delete it or uninstall Rovian. You can delete individual files in the install folder, or uninstall Rovian through Windows. The uninstaller offers to keep your settings and mods by default; if you want to remove everything, turn that option off and delete any files left in the install folder afterwards. Backups you create and Roblox's own files are yours to manage.</p>
+        <p>Requests that reached third parties may be retained in their logs under their own policies; contact those providers to exercise rights over their records.</p>
+
+        <h2 id="rights">11. Your rights</h2>
+        <p>Depending on where you live, you may have rights to access, correct, delete, restrict or object to the processing of your personal data, to data portability, to withdraw consent, and to lodge a complaint with your local data protection authority. Some laws, such as the CCPA/CPRA in California, also give rights to know and to opt out of the sale or sharing of personal information.</p>
+        <p>Because we do not collect or store personal information, we have nothing to look up, export, correct or delete for you, and we do not sell or share personal information. You can inspect, copy or delete all data Rovian stores yourself in the install folder and registry locations listed in section 4. For requests to third parties, please contact them directly using the links in their privacy policies. You can also contact us through the repository with any question about this policy.</p>
+
+        <h2 id="security">12. Security</h2>
+        <p>Rovian stores its data locally under your Windows user account. No method of storage or transmission is completely secure, so protect your Windows account and keep backups. Download Rovian only from the official GitHub Releases, because modified builds from other sources may contain malicious changes. Our <a href="security.html">Security Policy</a> explains how to report a vulnerability and how to stay safe.</p>
+
+        <h2 id="children">13. Children's privacy</h2>
+        <p>Rovian is not directed to children under 13, and we do not knowingly collect personal information from children or anyone else &mdash; there are no accounts and no analytics. Roblox has its own age requirements and parental controls, which apply when you use Roblox. If you are a parent or guardian and believe a project space contains content from a child that should be removed, contact us through the repository.</p>
+
+        <h2 id="changes">14. Changes to this policy</h2>
+        <p>We may update this policy as Rovian changes. When we do, we will update the &ldquo;Last updated&rdquo; date at the top of this page and, where appropriate, note the change in the repository. The revised policy takes effect when posted. If a future version of Rovian adds a feature that sends new data, we will describe it here before or when that feature is released.</p>
+
+        <h2 id="contact">15. Contact</h2>
+        <p>Questions about this policy or Rovian's data practices? Open an issue or start a discussion at <a href="https://github.com/getrovian/rovian">github.com/getrovian/rovian</a>. The repository is our official contact channel; we do not maintain a separate privacy email address. For security reports, see the <a href="security.html">Security Policy</a>.</p>
+
+        <p class="legal-note">See also: <a href="terms.html">Terms of Service</a> &middot; <a href="acceptable-use.html">Acceptable Use Policy</a> &middot; <a href="licenses.html">Licenses &amp; notices</a> &middot; <a href="security.html">Security Policy</a></p>
+
+        <p class="to-top"><a href="#main">Back to top</a></p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" href="index.html">
+        <img src="assets/Logo-variant.png" alt="" width="22" height="22">
+        <span>Rovian</span>
+      </a>
+      <p class="footer-tagline">A desktop launcher and library for Roblox experiences. Free and open source under the MIT license.</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="index.html#features">Features</a>
+      <a href="news.html">News</a>
+      <a href="faq.html">FAQ &amp; help</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/getrovian/rovian/releases">Releases</a>
+    </nav>
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="acceptable-use.html">Acceptable Use</a>
+      <a href="licenses.html">Licenses &amp; notices</a>
+    </nav>
+    <nav class="footer-col" aria-label="Project">
+      <h2 class="footer-heading">Project</h2>
+      <a href="https://github.com/getrovian/rovian">GitHub</a>
+      <a href="https://github.com/getrovian/rovian/issues">Report an issue</a>
+      <a href="security.html">Security</a>
+      <a href="https://github.com/getrovian/rovian/discussions">Discussions</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p class="disclaimer">
+      Rovian is a third-party project. It is not affiliated with, endorsed by, or
+      sponsored by Roblox Corporation, and it is not affiliated with the Corestrap
+      or Bloxstrap projects. Roblox is a trademark of Roblox Corporation. Other
+      names are trademarks of their respective owners.
+    </p>
+    <p class="footer-fine">© 2026 Rovian contributors · MIT licensed · This site uses no cookies or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>
