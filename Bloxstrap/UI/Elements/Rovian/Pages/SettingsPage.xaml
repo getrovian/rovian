@@ -534,6 +534,11 @@
                             Style="{StaticResource RovianMutedText}"
                             Text="{Binding UpdateStatusText}"
                             TextWrapping="Wrap" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            FontSize="12"
+                            Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                            Text="{Binding LastCheckedText}" />
                     </StackPanel>
                     <StackPanel
                         Grid.Column="1"
@@ -547,9 +552,55 @@
                         <ui:Button
                             Margin="8,0,0,0"
                             MinWidth="104"
+                            Command="{Binding UpdateCommand}"
+                            Content="Update"
+                            Icon="ArrowDownload24"
+                            ToolTip="Download the latest Rovian version." />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            MinWidth="104"
                             Command="{Binding OpenReleasesCommand}"
                             Content="Releases"
                             Icon="ArrowDownload24" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            MinWidth="104"
+                            Command="{Binding ShowWhatsNewCommand}"
+                            Content="What's new"
+                            Icon="Info24" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Update channel" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Stable uses the latest full release. Alpha also includes alpha builds." />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <RadioButton
+                            GroupName="RovianUpdateChannel"
+                            Style="{StaticResource RovianChipButton}"
+                            IsChecked="{Binding StableChannel, Mode=TwoWay}"
+                            Content="Stable" />
+                        <RadioButton
+                            GroupName="RovianUpdateChannel"
+                            Style="{StaticResource RovianChipButton}"
+                            IsChecked="{Binding AlphaChannel, Mode=TwoWay}"
+                            Content="Alpha" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -563,6 +614,42 @@
                 Header="Check for Rovian updates before Roblox starts">
                 <ui:ToggleSwitch IsChecked="{Binding CheckForUpdates, Mode=TwoWay}" />
             </controls:OptionControl>
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="14"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="Update check interval" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                Style="{StaticResource RovianMutedText}"
+                                Text="How often Rovian checks for updates while the window is open." />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            FontSize="13"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="{Binding UpdateCheckIntervalText}" />
+                    </Grid>
+                    <Slider
+                        Margin="0,6,0,0"
+                        AutomationProperties.Name="Update check interval"
+                        IsSnapToTickEnabled="True"
+                        LargeChange="30"
+                        Maximum="1440"
+                        Minimum="5"
+                        SmallChange="5"
+                        TickFrequency="5"
+                        Value="{Binding UpdateCheckIntervalMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Border>
 
             <!--  Integrations  -->
             <TextBlock
@@ -648,6 +735,12 @@
             </controls:OptionControl>
 
             <controls:OptionControl
+                Description="Keep a Rovian icon in the system tray with a quick Play menu. Minimizing or closing the window hides it to the tray."
+                Header="Tray icon and minimize to tray">
+                <ui:ToggleSwitch IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
                 Description="Open Rovian with the same window size and position as last time. Turn off to open centered with the default size."
                 Header="Remember window size and position">
                 <ui:ToggleSwitch IsChecked="{Binding RememberWindowSize, Mode=TwoWay}" />
@@ -666,6 +759,38 @@
             </controls:OptionControl>
 
             <rov:OptionalFeaturesSection />
+
+            <!--  Backup and reset  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Backup and reset" />
+            <Border Margin="0,4,0,0" Padding="16,12" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Settings backup" />
+                        <TextBlock
+                            Margin="0,2,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Export or import settings, state, library and optional features. Reset restores the default settings and keeps your library." />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <ui:Button Click="ExportSettings_Click" Content="Export" Icon="ArrowUpload24" />
+                        <ui:Button Margin="8,0,0,0" Click="ImportSettings_Click" Content="Import" Icon="ArrowDownload24" />
+                        <ui:Button Margin="8,0,0,0" Click="ResetSettings_Click" Content="Reset" Icon="ArrowCounterclockwise24" />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
             <Border
                 Margin="0,16,0,0"

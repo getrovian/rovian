@@ -143,6 +143,45 @@ namespace Bloxstrap.Services
                 SetFavorite(universeId, !entry.IsFavorite);
         }
 
+        /// <summary>Replaces the tags of a library entry. Tags are trimmed, de-duplicated and limited to 8.</summary>
+        public bool SetTags(long universeId, IEnumerable<string> tags)
+        {
+            EnsureLoaded();
+
+            LibraryEntry? entry = Find(universeId);
+            if (entry is null)
+                return false;
+
+            var cleaned = new List<string>();
+
+            foreach (string? raw in tags ?? Enumerable.Empty<string>())
+            {
+                string tag = (raw ?? "").Trim();
+
+                if (tag.Length == 0 || tag.Length > 24)
+                    continue;
+
+                if (cleaned.Any(x => String.Equals(x, tag, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+
+                cleaned.Add(tag);
+
+                if (cleaned.Count >= 8)
+                    break;
+            }
+
+            entry.Tags ??= new List<string>();
+
+            if (entry.Tags.Count == cleaned.Count && entry.Tags.SequenceEqual(cleaned))
+                return false;
+
+            entry.Tags = cleaned;
+            Save();
+            RaiseChanged();
+
+            return true;
+        }
+
         /// <summary>
         /// Records a play. If the experience is not yet in the library, it is added.
         /// </summary>

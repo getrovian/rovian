@@ -777,7 +777,7 @@ namespace Bloxstrap
             App.Logger.WriteLine(LOG_IDENT, "Checking for updates...");
 
 #if !DEBUG_UPDATER
-            var releaseInfo = await App.GetLatestRelease();
+            var releaseInfo = await App.GetLatestRelease(App.Settings.Prop.UpdateChannel);
 
             if (releaseInfo is null || releaseInfo.Assets is null || releaseInfo.Assets.Count == 0)
                 return false;

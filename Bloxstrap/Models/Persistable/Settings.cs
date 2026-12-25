@@ -37,6 +37,9 @@ namespace Bloxstrap.Models.Persistable
         public int HomeRowCount { get; set; } = 10;
         public bool ShowToasts { get; set; } = true;
         public bool AutoCheckLauncherUpdates { get; set; } = true;
+        public string UpdateChannel { get; set; } = "stable";
+        public int UpdateCheckIntervalMinutes { get; set; } = 60;
+        public bool MinimizeToTray { get; set; } = false;
         public string DiscordAppId { get; set; } = "";
         public bool UseLauncherPresence { get; set; } = true;
         public bool ShowHomeDiscovery { get; set; } = true;

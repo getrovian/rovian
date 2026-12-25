@@ -27,9 +27,11 @@
     </a>
     <nav class="site-nav" aria-label="Main">
       <a href="index.html#features">Features</a>
+      <a href="whats-new.html">What's New</a>
       <a href="news.html">News</a>
       <a href="faq.html">FAQ</a>
       <a href="index.html#download">Download</a>
+      <a href="status.html">Status</a>
       <a href="https://github.com/getrovian/rovian">GitHub</a>
     </nav>
   </div>
@@ -48,7 +50,7 @@
           updates, mods and fast flags for you.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/getrovian/rovian/releases">Download for Windows</a>
+          <a class="btn btn-primary" href="https://github.com/getrovian/rovian/releases/latest" data-download-link>Download for Windows</a>
           <a class="btn btn-secondary" href="https://github.com/getrovian/rovian">View on GitHub</a>
         </div>
         <ul class="trust">
@@ -196,8 +198,24 @@
             <li>Latest build from GitHub Releases</li>
           </ul>
           <div class="actions">
-            <a class="btn btn-primary" href="https://github.com/getrovian/rovian/releases">Download for Windows</a>
-            <a class="btn btn-secondary" href="https://github.com/getrovian/rovian/discussions">Ask a question</a>
+            <a class="btn btn-primary" href="https://github.com/getrovian/rovian/releases/latest" data-download-link>Download for Windows</a>
+            <a class="btn btn-secondary" href="whats-new.html">What's New</a>
+          </div>
+          <div class="download-meta" aria-live="polite">
+            <p id="download-status">Loading the latest version...</p>
+            <dl class="download-facts">
+              <div><dt>Latest version</dt><dd id="download-version">-</dd></div>
+              <div><dt>File</dt><dd id="download-file">-</dd></div>
+              <div><dt>Size</dt><dd id="download-size">-</dd></div>
+              <div><dt>SHA-256</dt><dd><code id="download-sha">-</code></dd></div>
+            </dl>
+            <p class="channel-links">
+              <a href="https://github.com/getrovian/rovian/releases/latest" data-channel-link="stable">Stable build</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/getrovian/rovian/releases/latest" data-channel-link="alpha">Alpha build</a>
+              <span aria-hidden="true">·</span>
+              <a href="status.html">API status</a>
+            </p>
           </div>
           <p class="fine">
             By downloading or using Rovian you agree to the
@@ -207,6 +225,41 @@
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="setup">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>Set up Rovian</h2>
+        <p>Three short steps. You need Windows 10 or newer and the .NET 6 Desktop Runtime.</p>
+      </header>
+      <ol class="setup-steps">
+        <li><strong>Download the latest build.</strong> Use the Download button above. It takes you to the newest <code>.exe</code> file from the Rovian API.</li>
+        <li><strong>Run Rovian.exe.</strong> The first run installs Rovian, creates shortcuts and registers it as the Roblox protocol handler.</li>
+        <li><strong>Add experiences and play.</strong> Save a Roblox link or place ID, or browse Discovery. Rovian starts Roblox through its bootstrapper.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="channels">
+    <div class="wrap">
+      <header class="section-head">
+        <h2>Stable or alpha?</h2>
+        <p>Both channels download from the same Rovian API. Pick the one that fits how you use Rovian.</p>
+      </header>
+      <ul class="channel-grid">
+        <li class="channel-card">
+          <h3>Stable</h3>
+          <p>Tested builds with full release notes. Use this for normal play. Updates follow the latest non-alpha release.</p>
+          <a class="btn btn-secondary" href="https://github.com/getrovian/rovian/releases/latest" data-channel-link="stable">Download stable</a>
+        </li>
+        <li class="channel-card">
+          <h3>Alpha</h3>
+          <p>New features before they reach stable. Builds can break. Update checks on older versions still see alpha builds as newer.</p>
+          <a class="btn btn-secondary" href="https://github.com/getrovian/rovian/releases/latest" data-channel-link="alpha">Download alpha</a>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -224,9 +277,12 @@
     <nav class="footer-col" aria-label="Product">
       <h2 class="footer-heading">Product</h2>
       <a href="index.html#features">Features</a>
+      <a href="whats-new.html">What's New</a>
       <a href="news.html">News</a>
       <a href="faq.html">FAQ &amp; help</a>
       <a href="index.html#download">Download</a>
+      <a href="index.html#setup">Setup guide</a>
+      <a href="status.html">Status</a>
       <a href="https://github.com/getrovian/rovian/releases">Releases</a>
     </nav>
     <nav class="footer-col" aria-label="Legal">
@@ -257,6 +313,7 @@
   </div>
 </footer>
 
+<script src="download.js" defer></script>
 <script src="tos.js" defer></script>
 </body>
 </html>

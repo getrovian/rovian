@@ -24,6 +24,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         public ICommand SaveCommand { get; }
         public ICommand RefreshCommand { get; }
         public ICommand CheckUpdatesCommand { get; }
+        public ICommand UpdateCommand { get; }
+        public ICommand ShowWhatsNewCommand { get; }
         public ICommand OpenReleasesCommand { get; }
 
         public EventHandler? SettingsSaved;
@@ -35,6 +37,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             SaveCommand = new RelayCommand(Save);
             RefreshCommand = new RelayCommand(Refresh);
             CheckUpdatesCommand = new AsyncRelayCommand(CheckForUpdatesAsync);
+            UpdateCommand = new AsyncRelayCommand(UpdateAsync);
+            ShowWhatsNewCommand = new RelayCommand(ShowWhatsNew);
             OpenReleasesCommand = new RelayCommand(OpenReleases);
 
             // Save changes automatically a moment after the last edit.
@@ -261,8 +265,10 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
         private bool _updateBusy;
         private bool _updateChecked;
+        private bool _downloadBusy;
         private string? _latestVersion;
         private string _updateStatusText = "";
+        private GithubRelease? _latestRelease;
 
         public string RovianVersionText => $"Rovian version {App.Version}";
 
@@ -272,17 +278,93 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             ? "Click Check now to look for a new Rovian version."
             : _updateStatusText;
 
+        public string LastCheckedText
+        {
+            get
+            {
+                DateTime? last = App.State.Prop.LastUpdateCheckUtc;
+                return last is null
+                    ? "Last checked: never"
+                    : $"Last checked: {last.Value.ToLocalTime():yyyy-MM-dd HH:mm}";
+            }
+        }
+
+        public bool StableChannel
+        {
+            get => App.GetUpdateChannelLabel(App.Settings.Prop.UpdateChannel) == "stable";
+            set { if (value) SetUpdateChannel("stable"); }
+        }
+
+        public bool AlphaChannel
+        {
+            get => App.GetUpdateChannelLabel(App.Settings.Prop.UpdateChannel) == "alpha";
+            set { if (value) SetUpdateChannel("alpha"); }
+        }
+
+        private void SetUpdateChannel(string channel)
+        {
+            if (App.GetUpdateChannelLabel(App.Settings.Prop.UpdateChannel) == channel)
+                return;
+
+            App.Settings.Prop.UpdateChannel = channel;
+            _updateChecked = false;
+            _latestRelease = null;
+            _latestVersion = null;
+            _updateStatusText = $"Update channel set to {channel}.";
+            OnPropertyChanged(nameof(StableChannel));
+            OnPropertyChanged(nameof(AlphaChannel));
+            OnPropertyChanged(nameof(UpdateStatusText));
+            OnPropertyChanged(nameof(HasUpdateAvailable));
+            QueueSave();
+        }
+
+        public double UpdateCheckIntervalMinutes
+        {
+            get => Math.Clamp(App.Settings.Prop.UpdateCheckIntervalMinutes, 5, 1440);
+            set
+            {
+                int minutes = (int)Math.Round(Math.Clamp(value, 5, 1440));
+
+                if (App.Settings.Prop.UpdateCheckIntervalMinutes == minutes)
+                    return;
+
+                App.Settings.Prop.UpdateCheckIntervalMinutes = minutes;
+                OnPropertyChanged(nameof(UpdateCheckIntervalMinutes));
+                OnPropertyChanged(nameof(UpdateCheckIntervalText));
+                QueueSave();
+            }
+        }
+
+        public string UpdateCheckIntervalText => $"every {Math.Clamp(App.Settings.Prop.UpdateCheckIntervalMinutes, 5, 1440)} min";
+
+        public bool MinimizeToTray
+        {
+            get => App.Settings.Prop.MinimizeToTray;
+            set
+            {
+                if (App.Settings.Prop.MinimizeToTray == value)
+                    return;
+
+                App.Settings.Prop.MinimizeToTray = value;
+                OnPropertyChanged(nameof(MinimizeToTray));
+                MainWindow.Current?.ApplyTraySetting();
+                QueueSave();
+            }
+        }
+
         public async Task CheckForUpdatesAsync()
         {
-            if (_updateBusy)
+            if (_updateBusy || _downloadBusy)
                 return;
 
             if (Bloxstrap.Services.OfflineMode.IsEnabled)
             {
                 _latestVersion = null;
+                _latestRelease = null;
                 _updateStatusText = "Offline mode is on. Turn it off to check for Rovian updates.";
                 OnPropertyChanged(nameof(UpdateStatusText));
                 OnPropertyChanged(nameof(HasUpdateAvailable));
+                OnPropertyChanged(nameof(LastCheckedText));
                 return;
             }
 
@@ -293,11 +375,13 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
             try
             {
-                var release = await App.GetLatestRelease();
+                string channel = App.GetUpdateChannelLabel(App.Settings.Prop.UpdateChannel);
+                var release = await App.GetLatestRelease(channel);
 
                 if (release is null || String.IsNullOrWhiteSpace(release.TagName))
                 {
                     _latestVersion = null;
+                    _latestRelease = null;
                     _updateStatusText = App.HasNoPublishedReleases
                         ? "No Rovian release is published yet."
                         : "Could not get update information from api.kovano.lat or GitHub. Try again later.";
@@ -305,12 +389,14 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                 else if (Utilities.CompareVersions(release.TagName, App.Version) == VersionComparison.GreaterThan)
                 {
                     _latestVersion = release.TagName;
+                    _latestRelease = release;
                     _updateStatusText = $"Version {release.TagName} is available. You have {App.Version}.";
                 }
                 else
                 {
                     _latestVersion = null;
-                    _updateStatusText = $"You have the latest version ({App.Version}).";
+                    _latestRelease = release;
+                    _updateStatusText = $"You have the latest version ({App.Version}) on the {channel} channel.";
                 }
             }
             catch (Exception ex)
@@ -318,15 +404,38 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to check for updates: {ex.Message}");
                 App.Logger.WriteException(LOG_IDENT, ex);
                 _latestVersion = null;
+                _latestRelease = null;
                 _updateStatusText = "Could not get update information from api.kovano.lat or GitHub. Try again later.";
             }
             finally
             {
                 _updateBusy = false;
                 _updateChecked = true;
+                App.State.Prop.LastUpdateCheckUtc = DateTime.UtcNow;
+                App.State.Save();
                 OnPropertyChanged(nameof(UpdateStatusText));
                 OnPropertyChanged(nameof(HasUpdateAvailable));
+                OnPropertyChanged(nameof(LastCheckedText));
             }
+        }
+
+        private void ShowWhatsNew()
+        {
+            if (_latestRelease is not null)
+            {
+                WhatsNewDialog.Show(MainWindow.Current, _latestRelease);
+                return;
+            }
+
+            _ = CheckForUpdatesThenShowDialogAsync();
+        }
+
+        private async Task CheckForUpdatesThenShowDialogAsync()
+        {
+            await CheckForUpdatesAsync();
+
+            if (_latestRelease is not null)
+                WhatsNewDialog.Show(MainWindow.Current, _latestRelease);
         }
 
         private void OpenReleases()
@@ -341,6 +450,53 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             catch (Exception ex)
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to open releases page: {ex.Message}");
+            }
+        }
+
+        private async Task UpdateAsync()
+        {
+            if (_downloadBusy || _updateBusy)
+                return;
+
+            _downloadBusy = true;
+            _updateStatusText = "Checking for updates…";
+            OnPropertyChanged(nameof(UpdateStatusText));
+            OnPropertyChanged(nameof(HasUpdateAvailable));
+
+            try
+            {
+                var progress = new Progress<string>(message =>
+                {
+                    _updateStatusText = message;
+                    OnPropertyChanged(nameof(UpdateStatusText));
+                });
+
+                string channel = App.GetUpdateChannelLabel(App.Settings.Prop.UpdateChannel);
+                var result = await LauncherUpdateService.UpdateAsync(channel, progress, allowSameVersion: true);
+
+                _updateStatusText = result.Message;
+                OnPropertyChanged(nameof(UpdateStatusText));
+                OnPropertyChanged(nameof(LastCheckedText));
+
+                if (result.Started)
+                {
+                    await Task.Delay(250);
+                    MainWindow.Current?.AllowClose();
+                    System.Windows.Application.Current.Shutdown();
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to update Rovian: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                _updateStatusText = "Could not update Rovian. Check your connection and try again.";
+                OnPropertyChanged(nameof(UpdateStatusText));
+            }
+            finally
+            {
+                _downloadBusy = false;
+                OnPropertyChanged(nameof(UpdateStatusText));
+                OnPropertyChanged(nameof(HasUpdateAvailable));
             }
         }
 

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
+using Bloxstrap.Services;
 using Bloxstrap.UI.Utility;
 using Bloxstrap.UI.ViewModels.Rovian;
 
@@ -195,6 +196,135 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             LoadThemeSelection();
             LoadStartPageSelection();
             LoadLibrarySortSelection();
+        }
+
+        private sealed class SettingsBackup
+        {
+            public Bloxstrap.Models.Persistable.Settings? Settings { get; set; }
+            public Bloxstrap.Models.Persistable.State? State { get; set; }
+        }
+
+        private void ExportSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export Rovian settings",
+                Filter = "Rovian settings backup (*.json)|*.json",
+                DefaultExt = ".json",
+                AddExtension = true,
+                OverwritePrompt = true,
+                FileName = $"Rovian-Settings-{DateTime.Now:yyyy-MM-dd}.json"
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                var backup = new SettingsBackup
+                {
+                    Settings = App.Settings.Prop,
+                    State = App.State.Prop
+                };
+
+                string json = JsonSerializer.Serialize(backup, new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(dialog.FileName, json);
+                MainWindow.Current?.ShowToast("Settings exported", $"Saved to {Path.GetFileName(dialog.FileName)}.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to export settings: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not export settings", "Choose another folder and try again.");
+            }
+        }
+
+        private void ImportSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Import Rovian settings",
+                Filter = "Rovian settings backup (*.json)|*.json|All files (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                var info = new FileInfo(dialog.FileName);
+
+                if (info.Length > 4 * 1024 * 1024)
+                    throw new InvalidDataException("File is too large.");
+
+                string json = File.ReadAllText(dialog.FileName);
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var backup = JsonSerializer.Deserialize<SettingsBackup>(json, options);
+
+                if (backup?.Settings is null)
+                    throw new InvalidDataException("Not a Rovian settings backup.");
+
+                App.Settings.Prop = backup.Settings;
+
+                if (backup.State is not null)
+                    App.State.Prop = backup.State;
+
+                App.Settings.Save();
+                App.State.Save();
+
+                _viewModel.Refresh();
+                LoadThemeSelection();
+                LoadStartPageSelection();
+                LoadLibrarySortSelection();
+                _viewModel.SaveNow(false);
+
+                MainWindow.Current?.ApplyTheme();
+                MainWindow.Current?.RefreshRichPresence();
+                MainWindow.Current?.ShowToast("Settings imported", "Your preferences were loaded.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to import settings: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not import settings", "That file is not a valid Rovian settings backup.");
+            }
+        }
+
+        private void ResetSettings_Click(object sender, RoutedEventArgs e)
+        {
+            var result = MessageBox.Show(
+                Window.GetWindow(this),
+                "Reset all Rovian settings to their default values? Your library is kept.",
+                "Rovian",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                App.Settings.Prop = new Bloxstrap.Models.Persistable.Settings();
+                App.Settings.Save();
+
+                _viewModel.Refresh();
+                LoadThemeSelection();
+                LoadStartPageSelection();
+                LoadLibrarySortSelection();
+                _viewModel.SaveNow(false);
+
+                MainWindow.Current?.ApplyTheme();
+                MainWindow.Current?.RefreshRichPresence();
+                MainWindow.Current?.ShowToast("Settings reset", "Default settings restored. Your library was kept.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to reset settings: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not reset settings");
+            }
         }
     }
 }

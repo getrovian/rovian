@@ -36,6 +36,10 @@ namespace Bloxstrap.UI.Elements.Rovian
 
         private bool _ready;
         private bool _launcherUpdateNotified;
+        private bool _allowClose;
+        private System.Windows.Forms.NotifyIcon? _trayIcon;
+        private System.Windows.Forms.ContextMenuStrip? _trayMenu;
+        private System.Windows.Threading.DispatcherTimer? _updateTimer;
 
         public MainWindow(string initialPage = "home")
         {
@@ -48,6 +52,8 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             Topmost = App.Settings.Prop.AlwaysOnTop;
 
+            StateChanged += MainWindow_StateChanged;
+
             _ready = true;
 
             Navigate(String.IsNullOrWhiteSpace(initialPage) ? "home" : initialPage, addToHistory: false);
@@ -57,7 +63,127 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             RefreshRichPresence();
 
+            ApplyTraySetting();
+            StartUpdateTimer();
+
             _ = CheckLauncherUpdateAsync();
+        }
+
+        /// <summary>Lets the window close for real, for example after starting an update or from the tray menu.</summary>
+        public void AllowClose() => _allowClose = true;
+
+        private void StartUpdateTimer()
+        {
+            _updateTimer?.Stop();
+
+            int minutes = Math.Clamp(App.Settings.Prop.UpdateCheckIntervalMinutes, 5, 1440);
+            _updateTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromMinutes(minutes)
+            };
+            _updateTimer.Tick += (_, _) => _ = CheckLauncherUpdateAsync();
+            _updateTimer.Start();
+        }
+
+        public void ApplyTraySetting()
+        {
+            if (!App.Settings.Prop.MinimizeToTray)
+            {
+                _trayIcon?.Dispose();
+                _trayIcon = null;
+                _trayMenu = null;
+                return;
+            }
+
+            if (_trayIcon is not null)
+                return;
+
+            try
+            {
+                _trayMenu = new System.Windows.Forms.ContextMenuStrip();
+                _trayMenu.Opening += (_, _) => BuildTrayMenu();
+
+                _trayIcon = new System.Windows.Forms.NotifyIcon
+                {
+                    Text = "Rovian",
+                    Visible = true,
+                    Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Paths.Process) ?? System.Drawing.SystemIcons.Application,
+                    ContextMenuStrip = _trayMenu
+                };
+
+                _trayIcon.DoubleClick += (_, _) => ShowFromTray();
+
+                BuildTrayMenu();
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Could not create tray icon: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+            }
+        }
+
+        private void BuildTrayMenu()
+        {
+            if (_trayMenu is null)
+                return;
+
+            _trayMenu.Items.Clear();
+
+            var openItem = new System.Windows.Forms.ToolStripMenuItem("Open Rovian");
+            openItem.Click += (_, _) => ShowFromTray();
+            _trayMenu.Items.Add(openItem);
+
+            var recent = App.Library.Entries
+                .Where(x => x.LastPlayedAt.HasValue && x.PlaceId > 0)
+                .OrderByDescending(x => x.LastPlayedAt)
+                .Take(5)
+                .ToList();
+
+            if (recent.Count > 0)
+            {
+                _trayMenu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+                _trayMenu.Items.Add(new System.Windows.Forms.ToolStripMenuItem("Quick Play") { Enabled = false });
+
+                foreach (var entry in recent)
+                {
+                    string label = entry.Name.Length > 42 ? entry.Name[..42] + "…" : entry.Name;
+                    var item = new System.Windows.Forms.ToolStripMenuItem(label);
+                    var captured = entry;
+                    item.Click += (_, _) =>
+                    {
+                        if (!Services.ExperienceLauncher.Launch(captured.PlaceId, App.Settings.Prop.ShowLaunchProgress, out string? error))
+                            ShowToast("Could not play", error ?? "Rovian could not start Roblox.");
+                    };
+                    _trayMenu.Items.Add(item);
+                }
+            }
+
+            _trayMenu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
+            var exitItem = new System.Windows.Forms.ToolStripMenuItem("Exit");
+            exitItem.Click += (_, _) =>
+            {
+                _allowClose = true;
+                Close();
+            };
+            _trayMenu.Items.Add(exitItem);
+        }
+
+        private void ShowFromTray()
+        {
+            Show();
+
+            if (WindowState == System.Windows.WindowState.Minimized)
+                WindowState = System.Windows.WindowState.Normal;
+
+            Activate();
+            Topmost = App.Settings.Prop.AlwaysOnTop;
+        }
+
+        private void MainWindow_StateChanged(object? sender, EventArgs e)
+        {
+            if (WindowState == System.Windows.WindowState.Minimized && App.Settings.Prop.MinimizeToTray)
+                Hide();
         }
 
         /// <summary>Starts, stops or restarts the launcher Discord presence from the settings.</summary>
@@ -158,6 +284,17 @@ namespace Bloxstrap.UI.Elements.Rovian
 
         private void Window_Closing(object sender, CancelEventArgs e)
         {
+            if (!_allowClose && App.Settings.Prop.MinimizeToTray)
+            {
+                e.Cancel = true;
+                Hide();
+                return;
+            }
+
+            _updateTimer?.Stop();
+            _trayIcon?.Dispose();
+            _trayIcon = null;
+
             SaveWindowState();
 
             Services.GameMetadataService.Stop();
@@ -442,7 +579,10 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             try
             {
-                var release = await App.GetLatestRelease();
+                var release = await App.GetLatestRelease(App.Settings.Prop.UpdateChannel);
+
+                App.State.Prop.LastUpdateCheckUtc = DateTime.UtcNow;
+                App.State.Save();
 
                 if (release is null || String.IsNullOrWhiteSpace(release.TagName))
                     return;
@@ -455,6 +595,9 @@ namespace Bloxstrap.UI.Elements.Rovian
 
                 _launcherUpdateNotified = true;
                 ShowToast("Update available", $"Rovian {release.TagName} is available. Open Settings to update.");
+
+                if (IsVisible)
+                    WhatsNewDialog.Show(this, release);
             }
             catch (Exception ex)
             {

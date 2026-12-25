@@ -351,3 +351,6 @@ MigrationBackup/
 
 # Rovian API website (deployed separately to api.kovano.lat)
 api-website/
+
+# Discord bot (local, not tracked)
+discord/

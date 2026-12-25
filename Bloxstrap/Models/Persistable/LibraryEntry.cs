@@ -36,6 +36,8 @@ namespace Bloxstrap.Models.Persistable
 
         public bool IsFavorite { get; set; }
 
+        public List<string> Tags { get; set; } = new();
+
         public void CopyMetadataFrom(LibraryEntry other)
         {
             if (!String.IsNullOrWhiteSpace(other.Name))

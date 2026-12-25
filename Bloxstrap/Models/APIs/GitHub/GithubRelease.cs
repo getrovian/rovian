@@ -16,5 +16,14 @@
 
         [JsonPropertyName("assets")]
         public List<GithubReleaseAsset>? Assets { get; set; }
+
+        [JsonPropertyName("prerelease")]
+        public bool Prerelease { get; set; }
+
+        [JsonPropertyName("draft")]
+        public bool Draft { get; set; }
+
+        [JsonPropertyName("channels")]
+        public Dictionary<string, GithubRelease>? Channels { get; set; }
     }
 }

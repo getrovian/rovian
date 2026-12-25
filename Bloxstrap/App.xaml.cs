@@ -187,10 +187,19 @@ namespace Bloxstrap
 
         public static bool HasNoPublishedReleases { get; private set; }
 
-        public static Task<GithubRelease?> GetLatestRelease() =>
-            GetLatestRelease(StaticContent.VersionApiURL, TimeSpan.FromSeconds(8));
+        public static string GetUpdateChannelLabel(string? channel) =>
+            String.Equals(channel, "alpha", StringComparison.OrdinalIgnoreCase) ? "alpha" : "stable";
 
-        internal static async Task<GithubRelease?> GetLatestRelease(string apiUrl, TimeSpan apiTimeout)
+        public static Task<GithubRelease?> GetLatestRelease() =>
+            GetLatestRelease(null, StaticContent.VersionApiURL, TimeSpan.FromSeconds(8));
+
+        public static Task<GithubRelease?> GetLatestRelease(string? channel) =>
+            GetLatestRelease(channel is null ? null : GetUpdateChannelLabel(channel), StaticContent.VersionApiURL, TimeSpan.FromSeconds(8));
+
+        internal static Task<GithubRelease?> GetLatestRelease(string apiUrl, TimeSpan apiTimeout) =>
+            GetLatestRelease(null, apiUrl, apiTimeout);
+
+        internal static async Task<GithubRelease?> GetLatestRelease(string? channel, string apiUrl, TimeSpan apiTimeout)
         {
             const string LOG_IDENT = "App::GetLatestRelease";
 
@@ -213,6 +222,17 @@ namespace Bloxstrap
                 using var apiTimeoutToken = new CancellationTokenSource(apiTimeout);
                 var apiRelease = await Http.GetJson<GithubRelease>(requestUrl, apiTimeoutToken.Token);
 
+                if (apiRelease is not null && channel is not null && apiRelease.Channels is not null
+                    && apiRelease.Channels.TryGetValue(channel, out GithubRelease? channelRelease)
+                    && channelRelease is not null
+                    && !String.IsNullOrWhiteSpace(channelRelease.TagName)
+                    && channelRelease.Assets is not null
+                    && channelRelease.Assets.Count > 0)
+                {
+                    Logger.WriteLine(LOG_IDENT, $"Latest {channel} version from {apiUrl}: {channelRelease.TagName}");
+                    return channelRelease;
+                }
+
                 if (apiRelease is not null
                     && !String.IsNullOrWhiteSpace(apiRelease.TagName)
                     && apiRelease.Assets is not null
@@ -231,7 +251,17 @@ namespace Bloxstrap
 
             try
             {
-                var releaseInfo = await Http.GetJson<GithubRelease>($"https://api.github.com/repos/{ProjectRepository}/releases/latest");
+                GithubRelease? releaseInfo;
+
+                if (String.Equals(channel, "alpha", StringComparison.OrdinalIgnoreCase))
+                {
+                    var releases = await Http.GetJson<List<GithubRelease>>($"https://api.github.com/repos/{ProjectRepository}/releases?per_page=10");
+                    releaseInfo = releases?.FirstOrDefault(x => !x.Draft && !String.IsNullOrWhiteSpace(x.TagName) && x.Assets is not null && x.Assets.Count > 0);
+                }
+                else
+                {
+                    releaseInfo = await Http.GetJson<GithubRelease>($"https://api.github.com/repos/{ProjectRepository}/releases/latest");
+                }
 
                 if (releaseInfo is null || releaseInfo.Assets is null)
                 {

@@ -1583,3 +1583,214 @@ body.tos-open {
     text-decoration: underline !important;
   }
 }
+
+/* Download details, setup and status pages */
+
+.download-meta {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.download-meta p {
+  margin: 0;
+}
+
+.download-facts {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.download-facts div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.download-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.download-facts dd {
+  margin: 0;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.channel-links {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.channel-links a,
+.status-downloads a,
+.release-body a {
+  color: var(--accent);
+}
+
+.setup-steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.setup-steps strong {
+  color: var(--ink);
+}
+
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.channel-card h3 {
+  margin: 0 0 8px;
+}
+
+.channel-card p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.release-list {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.release-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.release-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.release-head h2 {
+  margin: 0;
+}
+
+.release-badge,
+.check-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.release-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.release-meta {
+  margin: 6px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.release-meta a {
+  color: var(--accent);
+}
+
+.release-body h3,
+.release-body h4 {
+  margin: 16px 0 6px;
+}
+
+.release-body p,
+.release-body li {
+  color: var(--muted);
+}
+
+.release-body ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.status-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.status-label {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.status-ok {
+  color: #157f3b;
+  background: rgba(21, 127, 59, 0.12);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+
+.status-bad {
+  color: #b42318;
+  background: rgba(180, 35, 24, 0.12);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+
+.status-heading {
+  margin: 28px 0 8px;
+}
+
+.status-checks,
+.status-downloads {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.status-version p {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 760px) {
+  .channel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .download-facts div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

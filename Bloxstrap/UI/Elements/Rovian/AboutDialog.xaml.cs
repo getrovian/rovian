@@ -21,6 +21,44 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             VersionText.Text = $"Version {App.Version}";
             DiagnosticsText.Text = BuildDiagnostics();
+            LoadRecentLog();
+        }
+
+        private void LoadRecentLog()
+        {
+            try
+            {
+                string? path = App.Logger.FileLocation;
+
+                if (String.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    LogText.Text = "No local log file is available for this run.";
+                    return;
+                }
+
+                string[] lines = File.ReadAllLines(path);
+                LogText.Text = String.Join("\n", lines.Skip(Math.Max(0, lines.Length - 120)));
+            }
+            catch (Exception ex)
+            {
+                LogText.Text = $"Could not read the log file: {ex.Message}";
+            }
+        }
+
+        private void RefreshLog_Click(object sender, RoutedEventArgs e) => LoadRecentLog();
+
+        private void CopyLog_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Clipboard.SetText(LogText.Text ?? "");
+                MainWindow.Current?.ShowToast("Log copied", "Paste it into a bug report or support message.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to copy log: {ex.Message}");
+                MainWindow.Current?.ShowToast("Could not copy log");
+            }
         }
 
         /// <summary>Opens the About window owned by the given window, if any.</summary>
