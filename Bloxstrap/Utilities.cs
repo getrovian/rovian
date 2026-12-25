@@ -55,23 +55,95 @@ namespace Bloxstrap
 
         public static Version GetVersionFromString(string version)
         {
-            if (version.StartsWith('v'))
+            version = version.Trim();
+
+            if (version.StartsWith('v') || version.StartsWith('V'))
                 version = version[1..];
 
             int idx = version.IndexOf('+'); // commit info
             if (idx != -1)
                 version = version[..idx];
 
+            int dashIdx = version.IndexOf('-'); // prerelease label, e.g. 2.14.0-alpha
+            if (dashIdx != -1)
+                version = version[..dashIdx];
+
             return new Version(version);
         }
 
+        private static string GetPrereleaseFromString(string version)
+        {
+            version = version.Trim();
+
+            if (version.StartsWith('v') || version.StartsWith('V'))
+                version = version[1..];
+
+            int plusIdx = version.IndexOf('+');
+            if (plusIdx != -1)
+                version = version[..plusIdx];
+
+            int dashIdx = version.IndexOf('-');
+            return dashIdx == -1 ? "" : version[(dashIdx + 1)..];
+        }
+
+        // SemVer 2.0 precedence for prerelease labels: alpha < alpha.1 < alpha.beta < beta < rc < release.
+        private static VersionComparison ComparePrerelease(string pre1, string pre2)
+        {
+            if (pre1.Length == 0 && pre2.Length == 0)
+                return VersionComparison.Equal;
+
+            if (pre1.Length == 0)
+                return VersionComparison.GreaterThan;
+
+            if (pre2.Length == 0)
+                return VersionComparison.LessThan;
+
+            string[] ids1 = pre1.Split('.');
+            string[] ids2 = pre2.Split('.');
+            int count = Math.Max(ids1.Length, ids2.Length);
+
+            for (int i = 0; i < count; i++)
+            {
+                if (i >= ids1.Length)
+                    return VersionComparison.LessThan;
+
+                if (i >= ids2.Length)
+                    return VersionComparison.GreaterThan;
+
+                bool num1 = Int64.TryParse(ids1[i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out long val1);
+                bool num2 = Int64.TryParse(ids2[i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out long val2);
+
+                if (num1 && num2)
+                {
+                    if (val1 != val2)
+                        return val1 < val2 ? VersionComparison.LessThan : VersionComparison.GreaterThan;
+                }
+                else if (num1)
+                {
+                    return VersionComparison.LessThan;
+                }
+                else if (num2)
+                {
+                    return VersionComparison.GreaterThan;
+                }
+                else
+                {
+                    int cmp = StringComparer.Ordinal.Compare(ids1[i], ids2[i]);
+                    if (cmp != 0)
+                        return cmp < 0 ? VersionComparison.LessThan : VersionComparison.GreaterThan;
+                }
+            }
+
+            return VersionComparison.Equal;
+        }
+
         /// <summary>
-        /// 
+        /// Compares two version strings, supporting prerelease labels like 2.14.0-alpha.
         /// </summary>
         /// <param name="versionStr1"></param>
         /// <param name="versionStr2"></param>
         /// <returns>
-        /// Result of System.Version.CompareTo <br />
+        /// Result of System.Version.CompareTo, with SemVer prerelease precedence when the numeric parts are equal <br />
         /// -1: version1 &lt; version2 <br />
         ///  0: version1 == version2 <br />
         ///  1: version1 &gt; version2
@@ -83,7 +155,12 @@ namespace Bloxstrap
                 var version1 = GetVersionFromString(versionStr1);
                 var version2 = GetVersionFromString(versionStr2);
 
-                return (VersionComparison)version1.CompareTo(version2);
+                var comparison = (VersionComparison)version1.CompareTo(version2);
+
+                if (comparison != VersionComparison.Equal)
+                    return comparison;
+
+                return ComparePrerelease(GetPrereleaseFromString(versionStr1), GetPrereleaseFromString(versionStr2));
             }
             catch (Exception)
             {
