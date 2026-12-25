@@ -208,7 +208,9 @@ button. No discovery data is fabricated.
   (`StaticContent.VersionApiURL`) with an 8-second cap. If that API is unreachable,
   times out or returns no usable release data, `App.GetLatestRelease` falls back to
   the GitHub releases API for `getrovian/rovian`. Update downloads are only accepted from trusted
-  GitHub hosts. The API site also serves `status.json` and `announcements.json`.
+  GitHub hosts. The API site also serves `releases.json`, `downloads.json`,
+  `repository.json`, `index.json`, `news.json`, `status.json` and
+  `announcements.json`.
   Its source is in the gitignored `api-website/` folder, deployed separately to
   `https://api.kovano.lat`; that page links to and checks the main website.
   Offline Mode skips the update check.

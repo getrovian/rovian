@@ -300,7 +300,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                     _latestVersion = null;
                     _updateStatusText = App.HasNoPublishedReleases
                         ? "No Rovian release is published yet."
-                        : "Could not check for updates. Check your connection and try again.";
+                        : "Could not get update information from api.kovano.lat or GitHub. Try again later.";
                 }
                 else if (Utilities.CompareVersions(release.TagName, App.Version) == VersionComparison.GreaterThan)
                 {
@@ -318,7 +318,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to check for updates: {ex.Message}");
                 App.Logger.WriteException(LOG_IDENT, ex);
                 _latestVersion = null;
-                _updateStatusText = "Could not check for updates. Check your connection and try again.";
+                _updateStatusText = "Could not get update information from api.kovano.lat or GitHub. Try again later.";
             }
             finally
             {

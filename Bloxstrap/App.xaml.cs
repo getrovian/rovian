@@ -187,8 +187,11 @@ namespace Bloxstrap
             // Keep this request short so a hanging api.kovano.lat does not stall the GitHub fallback.
             try
             {
+                // Cache-bust so a CDN in front of the API does not hand back an old release.
+                string requestUrl = apiUrl + (apiUrl.Contains('?') ? "&" : "?") + "t=" + DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
                 using var apiTimeoutToken = new CancellationTokenSource(apiTimeout);
-                var apiRelease = await Http.GetJson<GithubRelease>(apiUrl, apiTimeoutToken.Token);
+                var apiRelease = await Http.GetJson<GithubRelease>(requestUrl, apiTimeoutToken.Token);
 
                 if (apiRelease is not null
                     && !String.IsNullOrWhiteSpace(apiRelease.TagName)
