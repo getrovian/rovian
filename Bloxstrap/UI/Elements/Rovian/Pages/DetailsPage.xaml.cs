@@ -29,6 +29,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
         private async void DetailsPage_Loaded(object sender, RoutedEventArgs e)
         {
+            LoadTags();
+
             if (!_viewActive)
             {
                 _viewActive = true;
@@ -76,6 +78,48 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             _viewActive = false;
             _experience.OnViewDeactivated();
+        }
+
+        private void LoadTags()
+        {
+            var entry = App.Library.Find(_experience.UniverseId);
+            _experience.SetTags(entry?.Tags ?? _experience.Tags);
+            TagsBox.Text = String.Join(", ", _experience.Tags);
+        }
+
+        private void SaveTags_Click(object sender, RoutedEventArgs e)
+        {
+            if (!App.Library.Contains(_experience.UniverseId))
+            {
+                MainWindow.Current?.ShowToast("Not in library", "Add this experience to your library first.");
+                return;
+            }
+
+            try
+            {
+                string[] parts = (TagsBox.Text ?? "")
+                    .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(tag => tag.Trim())
+                    .Where(tag => tag.Length > 0)
+                    .ToArray();
+
+                bool limited = parts.Length > 8;
+                App.Library.SetTags(_experience.UniverseId, parts);
+
+                var entry = App.Library.Find(_experience.UniverseId);
+                _experience.SetTags(entry?.Tags ?? new List<string>());
+                TagsBox.Text = String.Join(", ", _experience.Tags);
+
+                var saved = entry?.Tags?.Count ?? 0;
+                string what = saved == 1 ? "1 tag" : $"{saved} tags";
+                MainWindow.Current?.ShowToast("Tags saved", limited ? $"Saved {what}. Up to 8 tags are kept." : $"Saved {what}.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to save tags: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not save tags");
+            }
         }
 
         private void CopyLink_Click(object sender, RoutedEventArgs e)

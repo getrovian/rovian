@@ -8,6 +8,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -26,7 +27,7 @@
                 AutomationProperties.Name="Filter library"
                 Width="260"
                 Icon="Search24"
-                PlaceholderText="Filter by name, creator or ID"
+                PlaceholderText="Filter by name, creator, tag or ID"
                 TextChanged="FilterBox_TextChanged" />
 
             <StackPanel
@@ -71,7 +72,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
                 <TextBlock
                     Margin="0,0,10,0"
                     VerticalAlignment="Center"
@@ -107,7 +108,14 @@
                     Tag="name"
                     Checked="Sort_Checked"
                     Content="Name A–Z" />
-            </StackPanel>
+                <RadioButton
+                    x:Name="SortRating"
+                    GroupName="LibrarySort"
+                    Style="{StaticResource RovianChipButton}"
+                    Tag="rating"
+                    Checked="Sort_Checked"
+                    Content="Top rated" />
+            </WrapPanel>
             <TextBlock
                 x:Name="CountText"
                 Grid.Column="1"
@@ -131,8 +139,79 @@
                 ToolTip="Import experiences from a Rovian library backup" />
         </Grid>
 
+        <!--  Filters row  -->
+        <WrapPanel Grid.Row="2" Margin="0,0,0,10" VerticalAlignment="Center">
+            <TextBlock
+                Margin="0,0,10,0"
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                FontSize="13"
+                Text="Filters" />
+            <StackPanel Margin="0,0,12,0" VerticalAlignment="Center" Orientation="Horizontal">
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="Min visits" />
+                <ui:TextBox
+                    x:Name="MinVisitsBox"
+                    Width="86"
+                    AutomationProperties.Name="Minimum visits"
+                    PlaceholderText="0"
+                    TextChanged="Filters_TextChanged" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0" VerticalAlignment="Center" Orientation="Horizontal">
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="Min rating %" />
+                <ui:TextBox
+                    x:Name="MinRatingBox"
+                    Width="72"
+                    AutomationProperties.Name="Minimum rating percent"
+                    PlaceholderText="0"
+                    TextChanged="Filters_TextChanged" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0" VerticalAlignment="Center" Orientation="Horizontal">
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="Min max players" />
+                <ui:TextBox
+                    x:Name="MinPlayersBox"
+                    Width="72"
+                    AutomationProperties.Name="Minimum max players"
+                    PlaceholderText="0"
+                    TextChanged="Filters_TextChanged" />
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0" VerticalAlignment="Center" Orientation="Horizontal">
+                <TextBlock
+                    Margin="0,0,6,0"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="Tag" />
+                <ui:TextBox
+                    x:Name="TagBox"
+                    Width="150"
+                    AutomationProperties.Name="Filter by tag"
+                    PlaceholderText="any tag"
+                    TextChanged="Filters_TextChanged" />
+            </StackPanel>
+            <ui:Button
+                VerticalAlignment="Center"
+                Click="ClearFilters_Click"
+                Content="Clear filters"
+                Icon="ArrowCounterclockwise24" />
+        </WrapPanel>
+
         <!--  Content  -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <ItemsControl
                 x:Name="ItemsList"
                 Margin="0,4,0,0"
@@ -184,7 +263,7 @@
                     <TextBlock
                         Margin="0,6,0,0"
                         Style="{StaticResource RovianMutedText}"
-                        Text="Try a different search, or turn off the favorites filter." />
+                        Text="Try a different search, or turn off a filter." />
                 </StackPanel>
             </Border>
         </Grid>

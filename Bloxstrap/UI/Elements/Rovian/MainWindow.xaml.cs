@@ -85,6 +85,9 @@ namespace Bloxstrap.UI.Elements.Rovian
             _updateTimer.Start();
         }
 
+        /// <summary>Restarts the update check timer with the current interval setting.</summary>
+        public void ApplyUpdateIntervalSetting() => StartUpdateTimer();
+
         public void ApplyTraySetting()
         {
             if (!App.Settings.Prop.MinimizeToTray)

@@ -259,6 +259,38 @@
                 </StackPanel>
             </Border>
 
+            <!--  Library tags  -->
+            <Border
+                Margin="0,16,0,0"
+                Padding="20,16"
+                Style="{StaticResource RovianCard}"
+                Visibility="{Binding IsInLibrary, Converter={StaticResource RovianBoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Tags" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Add up to 8 tags, separated by commas. Use tags to filter your library." />
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox
+                            x:Name="TagsBox"
+                            Grid.Column="0"
+                            AutomationProperties.Name="Library tags"
+                            PlaceholderText="favorites, horror, with friends" />
+                        <ui:Button
+                            Grid.Column="1"
+                            Margin="8,0,0,0"
+                            Click="SaveTags_Click"
+                            Content="Save tags"
+                            Icon="Tag24" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
         </StackPanel>
     </ScrollViewer>
 </UserControl>

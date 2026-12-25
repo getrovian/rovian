@@ -37,6 +37,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         public string CreatorName { get; private set; } = "";
         public string Description { get; private set; } = "";
         public string Genre { get; private set; } = "";
+        public List<string> Tags { get; private set; } = new();
         public long PlayerCount { get; private set; }
         public long Visits { get; private set; }
         public int MaxPlayers { get; private set; }
@@ -72,6 +73,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             DownVotes = entry.DownVotes;
             LastPlayedAt = entry.LastPlayedAt;
             PlayCount = entry.PlayCount;
+            Tags = entry.Tags is null ? new List<string>() : entry.Tags.ToList();
 
             FillFromCache(preferCache: true);
 
@@ -314,8 +316,15 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             UpVotes = UpVotes,
             DownVotes = DownVotes,
             LastPlayedAt = LastPlayedAt,
-            PlayCount = PlayCount
+            PlayCount = PlayCount,
+            Tags = Tags.ToList()
         };
+
+        public void SetTags(IEnumerable<string>? tags)
+        {
+            Tags = (tags ?? Enumerable.Empty<string>()).ToList();
+            OnPropertyChanged(nameof(Tags));
+        }
 
         public void ApplyDetails(GameDetailResponse details)
         {

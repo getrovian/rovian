@@ -7,14 +7,14 @@ Rovian is a third-party project. It is not affiliated with Roblox Corporation or
 ## Features
 
 - **Home** - recently played, favorites, recently added, quick launch and a Roblox discovery strip.
-- **Library** - saved experiences with name, thumbnail, experience ID, creator, last played time. Add by Roblox link or place ID, remove, mark favorites, filter and sort. Export the library to a JSON backup and import it again on another PC.
+- **Library** - saved experiences with name, thumbnail, experience ID, creator, last played time. Add by Roblox link or place ID, remove, mark favorites, add up to 8 tags per experience, filter by tag, minimum visits, rating and players, sort by Top rated, and export or import a JSON backup on another PC.
 - **Discovery** - categories and search results from the public Roblox Explore and Search APIs.
 - **Details** - banner, name, creator, description, live stats, Play, favorite and library controls.
 - **Keyboard shortcuts** - `Ctrl+F` search, `Ctrl+1`–`4` switch pages, `F5` refresh, `Alt+Left` go back and `F1` for the About window with diagnostics.
 - **Caching and Offline Mode** - downloaded thumbnails are kept on disk (10 GB default, 5 to 50 GB) and game details (name, visits, favorites, likes, dislikes, CCU, max players) are saved to `RovianCache.json` and refreshed in the background every minute. Offline Mode stops that background updater and all Roblox/GitHub requests, loading pages from `RovianCache.json` and the saved thumbnail files instead.
-- **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the advanced settings (mods, fast flags, integrations, shortcuts).
+- **Settings** - theme, startup, launch behavior, integrations and application preferences. Choose the stable or alpha update channel, change the update check interval, keep Rovian in the system tray with quick Play, reset settings, export/import a settings backup, and view the local log in About. A button opens the advanced settings (mods, fast flags, integrations, shortcuts).
 - **Launching** - Rovian starts Roblox through its own bootstrapper, so updates, fast flags, mods and Discord Rich Presence still work.
-- **Update checks** - Rovian asks `https://api.kovano.lat/version.json` whether a newer version exists, falls back to the GitHub releases API if the API is unreachable, and downloads updates from GitHub.
+- **Updates** - Rovian asks `https://api.kovano.lat/version.json` on the stable or alpha channel, falls back to the GitHub releases API if the API is unreachable, shows a What's New window, and downloads and starts updates from GitHub inside the app.
 
 ## Requirements
 

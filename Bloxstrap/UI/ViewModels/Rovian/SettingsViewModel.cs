@@ -329,6 +329,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                     return;
 
                 App.Settings.Prop.UpdateCheckIntervalMinutes = minutes;
+                MainWindow.Current?.ApplyUpdateIntervalSetting();
                 OnPropertyChanged(nameof(UpdateCheckIntervalMinutes));
                 OnPropertyChanged(nameof(UpdateCheckIntervalText));
                 QueueSave();

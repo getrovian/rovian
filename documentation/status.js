@@ -33,9 +33,16 @@
 
       var checks = document.getElementById('status-checks');
       if (checks) {
+        var checkNames = {
+          github_release: 'GitHub release',
+          github_repository: 'GitHub repository',
+          download_file: 'Download file',
+          website: 'Website'
+        };
         checks.innerHTML = (status.checks || []).map(function (check) {
+          var label = checkNames[check.name] || check.name;
           return '<li><span class="check-badge ' + (check.ok ? 'status-ok' : 'status-bad') + '">' +
-            (check.ok ? 'OK' : 'Failed') + '</span> <strong>' + check.name + '</strong> - ' + (check.detail || '') + '</li>';
+            (check.ok ? 'OK' : 'Failed') + '</span> <strong>' + label + '</strong> - ' + (check.detail || '') + '</li>';
         }).join('');
       }
 

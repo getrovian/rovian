@@ -85,9 +85,10 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             string sort = App.Settings.Prop.LibrarySort;
 
-            LibrarySortAdded.IsChecked = sort == "added" || (sort != "played" && sort != "name");
+            LibrarySortAdded.IsChecked = sort == "added" || (sort != "played" && sort != "name" && sort != "rating");
             LibrarySortPlayed.IsChecked = sort == "played";
             LibrarySortName.IsChecked = sort == "name";
+            LibrarySortRating.IsChecked = sort == "rating";
 
             _ready = true;
         }
@@ -97,7 +98,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (!_ready || sender is not RadioButton button || button.Tag is not string sort)
                 return;
 
-            if (sort is not ("added" or "played" or "name"))
+            if (sort is not ("added" or "played" or "name" or "rating"))
                 return;
 
             App.Settings.Prop.LibrarySort = sort;
@@ -281,6 +282,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 _viewModel.SaveNow(false);
 
                 MainWindow.Current?.ApplyTheme();
+                MainWindow.Current?.ApplyTraySetting();
+                MainWindow.Current?.ApplyUpdateIntervalSetting();
                 MainWindow.Current?.RefreshRichPresence();
                 MainWindow.Current?.ShowToast("Settings imported", "Your preferences were loaded.");
             }
@@ -316,6 +319,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 _viewModel.SaveNow(false);
 
                 MainWindow.Current?.ApplyTheme();
+                MainWindow.Current?.ApplyTraySetting();
+                MainWindow.Current?.ApplyUpdateIntervalSetting();
                 MainWindow.Current?.RefreshRichPresence();
                 MainWindow.Current?.ShowToast("Settings reset", "Default settings restored. Your library was kept.");
             }

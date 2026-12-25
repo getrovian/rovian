@@ -69,6 +69,9 @@ namespace Bloxstrap.Models.Persistable
 
             if (other.UniverseId > 0)
                 UniverseId = other.UniverseId;
+
+            if (other.Tags is not null && other.Tags.Count > 0)
+                Tags = other.Tags.ToList();
         }
     }
 }

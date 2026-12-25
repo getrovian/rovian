@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -61,7 +62,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
         private static string NormalizeSort(string? sort)
         {
-            return sort is "added" or "played" or "plays" or "name" ? sort : "added";
+            return sort is "added" or "played" or "plays" or "name" or "rating" ? sort : "added";
         }
 
         private void SelectSort(string sort)
@@ -70,6 +71,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             SortPlayed.IsChecked = sort == "played";
             SortPlays.IsChecked = sort == "plays";
             SortName.IsChecked = sort == "name";
+            SortRating.IsChecked = sort == "rating";
         }
 
         public Task RefreshAsync()
@@ -132,9 +134,42 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             }
         }
 
+        private static long ParsePositiveLong(string? text)
+        {
+            return Int64.TryParse((text ?? "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long value) && value > 0
+                ? value
+                : 0;
+        }
+
+        private static double ParseRating(string? text)
+        {
+            return Double.TryParse((text ?? "").Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                ? Math.Clamp(value, 0, 100)
+                : 0;
+        }
+
+        private static double GetRatingPercent(LibraryEntry entry, CachedGameInfo? cached)
+        {
+            long up = cached is not null && cached.UpVotes > 0 ? cached.UpVotes : entry.UpVotes;
+            long down = cached is not null && cached.DownVotes > 0 ? cached.DownVotes : entry.DownVotes;
+            long total = up + down;
+
+            return total > 0 ? 100.0 * up / total : 0;
+        }
+
+        private static double GetRatingPercent(LibraryEntry entry)
+        {
+            GameMetadataService.TryGet(entry.UniverseId, out CachedGameInfo? cached);
+            return GetRatingPercent(entry, cached);
+        }
+
         private void ApplyFilter()
         {
             string query = FilterBox.Text.Trim();
+            string tagQuery = TagBox.Text.Trim();
+            long minVisits = ParsePositiveLong(MinVisitsBox.Text);
+            double minRating = ParseRating(MinRatingBox.Text);
+            long minPlayers = ParsePositiveLong(MinPlayersBox.Text);
 
             IEnumerable<LibraryEntry> filtered = _entries;
 
@@ -147,7 +182,33 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                     x.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
                     || x.CreatorName.Contains(query, StringComparison.OrdinalIgnoreCase)
                     || x.PlaceId.ToString().Contains(query, StringComparison.Ordinal)
-                    || x.UniverseId.ToString().Contains(query, StringComparison.Ordinal));
+                    || x.UniverseId.ToString().Contains(query, StringComparison.Ordinal)
+                    || (x.Tags is not null && x.Tags.Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase))));
+            }
+
+            if (!String.IsNullOrEmpty(tagQuery))
+            {
+                filtered = filtered.Where(x =>
+                    x.Tags is not null && x.Tags.Any(tag => tag.Contains(tagQuery, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            if (minVisits > 0 || minRating > 0 || minPlayers > 0)
+            {
+                filtered = filtered.Where(x =>
+                {
+                    GameMetadataService.TryGet(x.UniverseId, out CachedGameInfo? cached);
+
+                    if (minVisits > 0 && (cached?.Visits ?? 0) < minVisits)
+                        return false;
+
+                    if (minPlayers > 0 && (cached?.MaxPlayers ?? 0) < minPlayers)
+                        return false;
+
+                    if (minRating > 0 && GetRatingPercent(x, cached) < minRating)
+                        return false;
+
+                    return true;
+                });
             }
 
             filtered = _sort switch
@@ -155,6 +216,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 "played" => filtered.OrderByDescending(x => x.LastPlayedAt ?? DateTime.MinValue),
                 "plays" => filtered.OrderByDescending(x => x.PlayCount).ThenByDescending(x => x.LastPlayedAt ?? DateTime.MinValue),
                 "name" => filtered.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase),
+                "rating" => filtered.OrderByDescending(GetRatingPercent).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase),
                 _ => filtered.OrderByDescending(x => x.AddedAt)
             };
 
@@ -212,6 +274,37 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             if (OptionalFeatures.RememberLibraryFilters)
                 OptionalFeatures.LibraryFavoritesOnly = FavoritesOnlyToggle.IsChecked == true;
+        }
+
+        private void Filters_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!_ready)
+                return;
+
+            ApplyFilter();
+        }
+
+        private void ClearFilters_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_ready)
+                return;
+
+            _ready = false;
+            FilterBox.Text = "";
+            FavoritesOnlyToggle.IsChecked = false;
+            MinVisitsBox.Text = "";
+            MinRatingBox.Text = "";
+            MinPlayersBox.Text = "";
+            TagBox.Text = "";
+            _ready = true;
+
+            if (OptionalFeatures.RememberLibraryFilters)
+            {
+                OptionalFeatures.LibraryFilterText = "";
+                OptionalFeatures.LibraryFavoritesOnly = false;
+            }
+
+            ApplyFilter();
         }
 
         private void Sort_Checked(object sender, RoutedEventArgs e)

@@ -41,7 +41,8 @@ opened inside the Rovian window.
 
 - `Library.json` holds `LibraryState.Entries`. Each `LibraryEntry` stores the
   universe ID, place ID, name, creator, description, icon and thumbnail URLs,
-  genre, vote counts, added time, last played time, play count and favorite flag.
+  genre, vote counts, added time, last played time, play count, favorite flag and
+  up to 8 user tags. Tags are edited on the details page and can filter the library.
 - `LibraryService` is the only writer. It loads lazily (after `Paths.Initialize`),
   saves after every change and raises `Changed`. Pages listen to `Changed` and
   reload, so Home and Library stay in sync.
@@ -57,12 +58,16 @@ opened inside the Rovian window.
   `ShowHomeFavorites` and `ShowHomeAdded` (Home rows), `ConfirmRemoveFromLibrary`,
   `DisableAnimations` (reduce motion), `RememberWindowSize`,
   `WPFSoftwareRender` (software rendering, applied on the next start),
-  `LibrarySort` (added, played or name), `UseLauncherPresence`, `HomeRowCount`
-  (5 to 15 cards per Home row, default 10), `ShowToasts` (pop-up messages) and
-  `AutoCheckLauncherUpdates` (check GitHub for a newer Rovian version when the
-  launcher opens and show a message). The Settings page has an Updates section
-  with the current version, a Check now button, a link to the releases page and
-  the two update check toggles. Low-end mode
+  `LibrarySort` (added, played, name or rating), `UseLauncherPresence`, `HomeRowCount`
+  (5 to 15 cards per Home row, default 10), `ShowToasts` (pop-up messages),
+  `AutoCheckLauncherUpdates` (check for a newer Rovian version when the launcher
+  opens and show a message), `UpdateChannel` (stable or alpha),
+  `UpdateCheckIntervalMinutes` (5 to 1440, default 60), `MinimizeToTray` (tray
+  icon and minimize to tray, default off) and `LastUpdateCheckUtc` in `State.json`.
+  The Settings page has an Updates section with the current version, a Check now
+  button, What's New, update channel, update interval, in-app update download,
+  a link to the releases page and the update check toggles. It also has settings
+  backup (export/import/reset) and a local log viewer in About. Low-end mode
   adds 6 cards per batch instead of 18, lowers the image cache to 8 MB / 16
   images, limits image downloads to 2 at a time, decodes images at a smaller
   size and turns off page transitions. `DeviceProfile` detects RAM, CPU threads

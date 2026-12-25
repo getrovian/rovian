@@ -175,6 +175,13 @@
                             Tag="name"
                             Checked="LibrarySort_Checked"
                             Content="Name A–Z" />
+                        <RadioButton
+                            x:Name="LibrarySortRating"
+                            GroupName="RovianLibrarySort"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="rating"
+                            Checked="LibrarySort_Checked"
+                            Content="Top rated" />
                     </StackPanel>
                 </Grid>
             </Border>
