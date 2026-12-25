@@ -1,0 +1,45 @@
+name: Feedback
+description: Share feedback or an idea for Rovian
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Before you post
+        - Check the [FAQ](https://getrovian.github.io/rovian/faq.html) and the [Feedback page](https://getrovian.github.io/rovian/feedback.html) first.
+        - Search [existing issues](https://github.com/getrovian/rovian/issues?q=is%3Aissue) so you do not post a duplicate.
+        - Everything here is public. Do not include passwords, tokens, email addresses or personal paths.
+        - For bugs use the [bug report form](https://github.com/getrovian/rovian/issues/new?template=bug_report.yaml). For security issues follow the [Security Policy](https://getrovian.github.io/rovian/security.html) instead of opening a public issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Rovian is your feedback about?
+      options:
+        - Home
+        - Library
+        - Discovery and search
+        - Experience details
+        - Settings
+        - Advanced settings (bootstrapper)
+        - Website or docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: Tell us what you think or what problem you want Rovian to solve.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      description: If you have an idea for how it should work, describe it here.
+  - type: input
+    id: version
+    attributes:
+      label: Rovian version
+      description: "Find it in Settings, in the About section."
+      placeholder: "2.13.0 (for example)"
