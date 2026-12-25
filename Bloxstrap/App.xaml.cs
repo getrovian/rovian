@@ -33,7 +33,27 @@ namespace Bloxstrap
 
         public static BuildMetadataAttribute BuildMetadata = Assembly.GetExecutingAssembly().GetCustomAttribute<BuildMetadataAttribute>()!;
 
-        public static string Version = Assembly.GetExecutingAssembly().GetName().Version!.ToString()[..^2];
+        public static string Version = GetAppVersion();
+
+        private static string GetAppVersion()
+        {
+            var assembly = Assembly.GetExecutingAssembly();
+
+            // Keep prerelease labels like 2.14.0-alpha instead of the numeric assembly version.
+            string? informationalVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
+            if (!String.IsNullOrWhiteSpace(informationalVersion))
+            {
+                int plusIdx = informationalVersion.IndexOf('+');
+                if (plusIdx != -1)
+                    informationalVersion = informationalVersion[..plusIdx];
+
+                if (!String.IsNullOrWhiteSpace(informationalVersion))
+                    return informationalVersion;
+            }
+
+            return assembly.GetName().Version!.ToString()[..^2];
+        }
 
         public static Bootstrapper? Bootstrapper { get; set; } = null!;
 
