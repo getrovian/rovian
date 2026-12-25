@@ -183,6 +183,110 @@ namespace Bloxstrap.Services
             _manager.Save();
         }
 
+        /// <summary>Result of merging a library backup file into the current library.</summary>
+        public class ImportResult
+        {
+            public int Added { get; set; }
+            public int Updated { get; set; }
+            public int Skipped { get; set; }
+        }
+
+        private static readonly JsonSerializerOptions BackupJsonOptions = new()
+        {
+            WriteIndented = true,
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true
+        };
+
+        private const long MaxBackupFileBytes = 16 * 1024 * 1024;
+
+        /// <summary>
+        /// Writes the library to a JSON backup file and returns the number of saved experiences.
+        /// Roblox is never contacted; only the metadata stored in Library.json is written.
+        /// </summary>
+        public int Export(string path)
+        {
+            EnsureLoaded();
+
+            string json = JsonSerializer.Serialize(_manager.Prop, BackupJsonOptions);
+            File.WriteAllText(path, json);
+
+            App.Logger.WriteLine(LOG_IDENT, $"Exported {_manager.Prop.Entries.Count} experiences to {path}");
+
+            return _manager.Prop.Entries.Count;
+        }
+
+        /// <summary>
+        /// Merges experiences from a JSON backup file into the library. New experiences are
+        /// added; existing ones keep their local play history and favorites and receive any
+        /// newer metadata. Entries with invalid IDs or no name are skipped.
+        /// </summary>
+        public ImportResult Import(string path)
+        {
+            EnsureLoaded();
+
+            var info = new FileInfo(path);
+
+            if (info.Length > MaxBackupFileBytes)
+                throw new InvalidDataException("The backup file is too large to be a Rovian library backup.");
+
+            string json = File.ReadAllText(path);
+            LibraryState? imported = JsonSerializer.Deserialize<LibraryState>(json, BackupJsonOptions);
+
+            if (imported?.Entries is null)
+                throw new InvalidDataException("The file does not contain a Rovian library.");
+
+            var result = new ImportResult();
+
+            foreach (LibraryEntry? incoming in imported.Entries)
+            {
+                if (incoming is null || incoming.UniverseId <= 0 || incoming.PlaceId <= 0 || String.IsNullOrWhiteSpace(incoming.Name))
+                {
+                    result.Skipped++;
+                    continue;
+                }
+
+                LibraryEntry? existing = Find(incoming.UniverseId);
+
+                if (existing is null)
+                {
+                    if (incoming.AddedAt == default)
+                        incoming.AddedAt = DateTime.UtcNow;
+
+                    if (incoming.PlayCount < 0)
+                        incoming.PlayCount = 0;
+
+                    _manager.Prop.Entries.Add(incoming);
+                    result.Added++;
+                }
+                else
+                {
+                    existing.CopyMetadataFrom(incoming);
+
+                    if (incoming.IsFavorite)
+                        existing.IsFavorite = true;
+
+                    if (incoming.PlayCount > existing.PlayCount)
+                        existing.PlayCount = incoming.PlayCount;
+
+                    if (incoming.LastPlayedAt is not null && (existing.LastPlayedAt is null || incoming.LastPlayedAt > existing.LastPlayedAt))
+                        existing.LastPlayedAt = incoming.LastPlayedAt;
+
+                    result.Updated++;
+                }
+            }
+
+            if (result.Added > 0 || result.Updated > 0)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Imported library from {path}: {result.Added} added, {result.Updated} updated, {result.Skipped} skipped");
+                Save();
+                RaiseChanged();
+            }
+
+            return result;
+        }
+
         private void RaiseChanged()
         {
             Version++;

@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base"
+    xmlns:rov="clr-namespace:Bloxstrap.UI.Elements.Rovian"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="Rovian"
     Width="1180"
@@ -13,7 +14,8 @@
     Closing="Window_Closing"
     ExtendsContentIntoTitleBar="True"
     WindowBackdropType="Mica"
-    WindowStartupLocation="CenterScreen">
+    WindowStartupLocation="CenterScreen"
+    rov:RovianShortcuts.IsEnabled="True">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -85,6 +87,15 @@
                                     Text="Settings" />
                             </StackPanel>
                         </RadioButton>
+                        <ui:Button
+                            Margin="0,2,0,0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Appearance="Transparent"
+                            Icon="Info24"
+                            Content="About"
+                            ToolTip="About Rovian, diagnostics and keyboard shortcuts (F1)"
+                            rov:AboutButtonBehavior.IsEnabled="True" />
                     </StackPanel>
 
                     <StackPanel>

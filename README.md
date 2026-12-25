@@ -7,9 +7,10 @@ Rovian is a third-party project. It is not affiliated with Roblox Corporation or
 ## Features
 
 - **Home** - recently played, favorites, recently added, quick launch and a Roblox discovery strip.
-- **Library** - saved experiences with name, thumbnail, experience ID, creator, last played time. Add by Roblox link or place ID, remove, mark favorites, filter and sort.
+- **Library** - saved experiences with name, thumbnail, experience ID, creator, last played time. Add by Roblox link or place ID, remove, mark favorites, filter and sort. Export the library to a JSON backup and import it again on another PC.
 - **Discovery** - categories and search results from the public Roblox Explore and Search APIs.
 - **Details** - banner, name, creator, description, live stats, Play, favorite and library controls.
+- **Keyboard shortcuts** - `Ctrl+F` search, `Ctrl+1`–`4` switch pages, `F5` refresh, `Alt+Left` go back and `F1` for the About window with diagnostics.
 - **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the advanced settings (mods, fast flags, integrations, shortcuts).
 - **Launching** - Rovian starts Roblox through its own bootstrapper, so updates, fast flags, mods and Discord Rich Presence still work.
 

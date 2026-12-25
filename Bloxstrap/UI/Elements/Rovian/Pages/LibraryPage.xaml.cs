@@ -220,5 +220,78 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         }
 
         private void BrowseDiscovery_Click(object sender, RoutedEventArgs e) => MainWindow.Current?.Navigate("discovery");
+
+        private void ExportLibrary_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export Rovian library",
+                Filter = "Rovian library backup (*.json)|*.json",
+                DefaultExt = ".json",
+                AddExtension = true,
+                OverwritePrompt = true,
+                FileName = $"Rovian-Library-{DateTime.Now:yyyy-MM-dd}.json"
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                int count = App.Library.Export(dialog.FileName);
+                string what = count == 1 ? "1 experience" : $"{count} experiences";
+                MainWindow.Current?.ShowToast("Library exported", $"{what} saved to {Path.GetFileName(dialog.FileName)}.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to export library: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not export library", "Choose another folder and try again.");
+            }
+        }
+
+        private void ImportLibrary_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Import Rovian library",
+                Filter = "Rovian library backup (*.json)|*.json|All files (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                var result = App.Library.Import(dialog.FileName);
+
+                if (result.Added == 0 && result.Updated == 0)
+                {
+                    MainWindow.Current?.ShowToast("Nothing to import", "No new experiences were found in that backup.");
+                    return;
+                }
+
+                var parts = new List<string>();
+
+                if (result.Added > 0)
+                    parts.Add(result.Added == 1 ? "1 added" : $"{result.Added} added");
+
+                if (result.Updated > 0)
+                    parts.Add(result.Updated == 1 ? "1 updated" : $"{result.Updated} updated");
+
+                if (result.Skipped > 0)
+                    parts.Add($"{result.Skipped} skipped");
+
+                MainWindow.Current?.ShowToast("Library imported", String.Join(", ", parts) + ".");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to import library: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not import library", "That file is not a valid Rovian library backup.");
+            }
+        }
     }
 }

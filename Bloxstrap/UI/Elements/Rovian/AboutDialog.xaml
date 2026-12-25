@@ -1,0 +1,235 @@
+<base:WpfUiWindow
+    x:Class="Bloxstrap.UI.Elements.Rovian.AboutDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:Bloxstrap.UI.Elements.Base"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="About Rovian"
+    Width="560"
+    Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+    ExtendsContentIntoTitleBar="True"
+    ResizeMode="NoResize"
+    ShowInTaskbar="False"
+    SizeToContent="Height"
+    WindowBackdropType="Mica"
+    WindowStartupLocation="CenterOwner">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar
+            Grid.Row="0"
+            Padding="8"
+            CanMaximize="False"
+            ShowMaximize="False"
+            ShowMinimize="False"
+            Title="About Rovian" />
+
+        <StackPanel
+            Grid.Row="1"
+            Margin="20,6,20,16">
+
+            <!--  Header  -->
+            <StackPanel Orientation="Horizontal">
+                <Image
+                    Width="40"
+                    Height="40"
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    Source="pack://application:,,,/App.ico" />
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Rovian" />
+                    <TextBlock
+                        x:Name="VersionText"
+                        Margin="0,2,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Version" />
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock
+                Margin="0,12,0,0"
+                Style="{StaticResource RovianMutedText}"
+                Text="A standalone desktop launcher and library for Roblox experiences, built on the Corestrap codebase. Rovian is a third-party project and is not affiliated with Roblox Corporation or with the Corestrap/Bloxstrap projects."
+                TextWrapping="Wrap" />
+
+            <!--  Links  -->
+            <StackPanel
+                Margin="0,12,0,0"
+                Orientation="Horizontal">
+                <ui:Button
+                    Click="OpenRepository_Click"
+                    Content="GitHub"
+                    Icon="Code24" />
+                <ui:Button
+                    Margin="8,0,0,0"
+                    Click="OpenReleases_Click"
+                    Content="Releases"
+                    Icon="ArrowDownload24" />
+                <ui:Button
+                    Margin="8,0,0,0"
+                    Click="OpenIssues_Click"
+                    Content="Report a problem"
+                    Icon="Bug24" />
+            </StackPanel>
+
+            <!--  Diagnostics  -->
+            <Border
+                Margin="0,16,0,0"
+                Padding="14,12"
+                Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="14"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Diagnostics" />
+                    <TextBlock
+                        x:Name="DiagnosticsText"
+                        Margin="0,6,0,0"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Margin="0,10,0,0"
+                        Orientation="Horizontal">
+                        <ui:Button
+                            Click="CopyDiagnostics_Click"
+                            Content="Copy diagnostics"
+                            Icon="Copy24" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Click="OpenAppFolder_Click"
+                            Content="Open app folder"
+                            Icon="FolderOpen24" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Click="OpenLogsFolder_Click"
+                            Content="Open logs"
+                            Icon="FolderOpen24" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!--  Keyboard shortcuts  -->
+            <Border
+                Margin="0,10,0,0"
+                Padding="14,12"
+                Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="14"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Keyboard shortcuts" />
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Ctrl + F" />
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Search Roblox" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Ctrl + 1 – 4" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Home, Library, Discovery, Settings" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="F5" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Refresh the current page" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="Alt + Left" />
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Go back" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            Margin="0,4,0,0"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="F1" />
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="Open this window" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Border
+            Grid.Row="2"
+            Padding="20,12"
+            Background="{ui:ThemeResource SolidBackgroundFillColorSecondaryBrush}"
+            CornerRadius="0,0,8,8">
+            <ui:Button
+                MinWidth="96"
+                HorizontalAlignment="Right"
+                Appearance="Primary"
+                Click="Close_Click"
+                Content="Close"
+                IsCancel="True"
+                IsDefault="True" />
+        </Border>
+    </Grid>
+</base:WpfUiWindow>
