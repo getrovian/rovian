@@ -10,6 +10,8 @@
 
         public WindowState MainWindow { get; set; } = new();
 
+        public string LastPage { get; set; } = "home";
+
         // User's like (1) or dislike (-1) per experience, keyed by universe id.
         public Dictionary<long, int> Votes { get; set; } = new();
     }

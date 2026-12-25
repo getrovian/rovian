@@ -11,6 +11,7 @@ Rovian is a third-party project. It is not affiliated with Roblox Corporation or
 - **Discovery** - categories and search results from the public Roblox Explore and Search APIs.
 - **Details** - banner, name, creator, description, live stats, Play, favorite and library controls.
 - **Keyboard shortcuts** - `Ctrl+F` search, `Ctrl+1`–`4` switch pages, `F5` refresh, `Alt+Left` go back and `F1` for the About window with diagnostics.
+- **Caching and Offline Mode** - downloaded thumbnails are kept on disk (10 GB default, 5 to 50 GB) and game details (name, visits, favorites, likes, dislikes, CCU, max players) are saved to `RovianCache.json` and refreshed in the background every minute. Offline Mode stops that background updater and all Roblox/GitHub requests, loading pages from `RovianCache.json` and the saved thumbnail files instead.
 - **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the advanced settings (mods, fast flags, integrations, shortcuts).
 - **Launching** - Rovian starts Roblox through its own bootstrapper, so updates, fast flags, mods and Discord Rich Presence still work.
 
@@ -36,6 +37,8 @@ All files are stored in the Rovian install folder:
 - `Settings.json` - user settings
 - `State.json` - app state and window positions
 - `Library.json` - saved experiences, favorites and play history
+- `RovianCache.json` - cached thumbnail file names and experience details (name, visits, favorites, likes, dislikes, CCU, max players) plus saved discovery pages for Offline Mode
+- `Thumbnails/` - cached thumbnails and icons (`.rvthumb` files)
 - `Logs/` - local log files (never uploaded)
 
 ## Architecture

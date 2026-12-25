@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Bloxstrap.Services
 {
     /// <summary>
@@ -34,8 +36,17 @@ namespace Bloxstrap.Services
             PropertyNameCaseInsensitive = true
         };
 
+        // Image URLs do not change for an experience, so they are kept for the whole run
+        // and the thumbnail API is not asked again for the same universe.
+        private static readonly ConcurrentDictionary<long, string> IconUrlCache = new();
+        private static readonly ConcurrentDictionary<long, string> ThumbnailUrlCache = new();
+        private const int UrlCacheMaxEntries = 5000;
+
         internal static async Task<T?> GetJsonAsync<T>(string url, CancellationToken token = default) where T : class
         {
+            if (OfflineMode.IsEnabled)
+                return null;
+
             if (!IsTrustedApiUrl(url))
             {
                 App.Logger.WriteLine(LOG_IDENT, "Blocked request to an untrusted URL");
@@ -78,6 +89,9 @@ namespace Bloxstrap.Services
             if (placeId <= 0)
                 return null;
 
+            if (OfflineMode.IsEnabled)
+                return GameMetadataService.FindUniverseIdByPlaceId(placeId);
+
             var response = await GetJsonAsync<UniverseIdResponse>($"{ApisBase}/universes/v1/places/{placeId}/universe", token).ConfigureAwait(false);
 
             if (response is null || response.UniverseId <= 0)
@@ -97,6 +111,11 @@ namespace Bloxstrap.Services
             var result = new Dictionary<long, GameDetailResponse>();
             var ids = universeIds.Where(x => x > 0).Distinct().ToList();
 
+            if (OfflineMode.IsEnabled)
+                return GameMetadataService.GetCachedDetails(ids);
+
+            bool changed = false;
+
             foreach (var chunk in Chunk(ids, ChunkSize))
             {
                 string csv = String.Join(',', chunk);
@@ -108,9 +127,55 @@ namespace Bloxstrap.Services
                 foreach (var item in response.Data)
                 {
                     if (item.Id > 0 && !String.IsNullOrWhiteSpace(item.Name))
+                    {
                         result[item.Id] = item;
+                        GameMetadataService.UpdateFromDetails(item, save: false);
+                        changed = true;
+                    }
                 }
             }
+
+            if (changed)
+                GameMetadataService.Save();
+
+            return result;
+        }
+
+        /// <summary>
+        /// Returns likes and dislikes keyed by universe id. Uses the public votes endpoint
+        /// and falls back to saved values in Offline mode.
+        /// </summary>
+        public static async Task<Dictionary<long, GameVoteResponse>> GetGameVotesAsync(IEnumerable<long> universeIds, CancellationToken token = default)
+        {
+            var result = new Dictionary<long, GameVoteResponse>();
+            var ids = universeIds.Where(x => x > 0).Distinct().ToList();
+
+            if (OfflineMode.IsEnabled)
+                return GameMetadataService.GetCachedVotes(ids);
+
+            bool changed = false;
+
+            foreach (var chunk in Chunk(ids, ChunkSize))
+            {
+                string csv = String.Join(',', chunk);
+                var response = await GetJsonAsync<ApiArrayResponse<GameVoteResponse>>($"{GamesBase}/v1/games/votes?universeIds={csv}", token).ConfigureAwait(false);
+
+                if (response?.Data is null)
+                    continue;
+
+                foreach (var item in response.Data)
+                {
+                    if (item.Id > 0)
+                    {
+                        result[item.Id] = item;
+                        GameMetadataService.UpdateVotes(item.Id, item.UpVotes, item.DownVotes, save: false);
+                        changed = true;
+                    }
+                }
+            }
+
+            if (changed)
+                GameMetadataService.Save();
 
             return result;
         }
@@ -123,7 +188,20 @@ namespace Bloxstrap.Services
             var result = new Dictionary<long, string>();
             var ids = universeIds.Where(x => x > 0).Distinct().ToList();
 
-            foreach (var chunk in Chunk(ids, ChunkSize))
+            if (OfflineMode.IsEnabled)
+                return GameMetadataService.GetCachedImageUrls(ids, icon: true);
+
+            bool changed = false;
+
+            foreach (var id in ids)
+            {
+                if (IconUrlCache.TryGetValue(id, out var cached))
+                    result[id] = cached;
+            }
+
+            var missing = ids.Where(x => !result.ContainsKey(x)).ToList();
+
+            foreach (var chunk in Chunk(missing, ChunkSize))
             {
                 string csv = String.Join(',', chunk);
                 string url = $"{ThumbnailsBase}/v1/games/icons?universeIds={csv}&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false";
@@ -136,9 +214,21 @@ namespace Bloxstrap.Services
                 foreach (var item in response.Data)
                 {
                     if (item.TargetId > 0 && item.State == "Completed" && IsTrustedImageUrl(item.ImageUrl))
+                    {
                         result[item.TargetId] = item.ImageUrl!;
+                        IconUrlCache[item.TargetId] = item.ImageUrl!;
+
+                        if (GameMetadataService.UpdateImageUrls(item.TargetId, item.ImageUrl, null, save: false))
+                            changed = true;
+                    }
                 }
             }
+
+            if (changed)
+                GameMetadataService.Save();
+
+            if (IconUrlCache.Count > UrlCacheMaxEntries)
+                IconUrlCache.Clear();
 
             return result;
         }
@@ -151,7 +241,20 @@ namespace Bloxstrap.Services
             var result = new Dictionary<long, string>();
             var ids = universeIds.Where(x => x > 0).Distinct().ToList();
 
-            foreach (var chunk in Chunk(ids, ChunkSize))
+            if (OfflineMode.IsEnabled)
+                return GameMetadataService.GetCachedImageUrls(ids, icon: false);
+
+            bool changed = false;
+
+            foreach (var id in ids)
+            {
+                if (ThumbnailUrlCache.TryGetValue(id, out var cached))
+                    result[id] = cached;
+            }
+
+            var missing = ids.Where(x => !result.ContainsKey(x)).ToList();
+
+            foreach (var chunk in Chunk(missing, ChunkSize))
             {
                 string csv = String.Join(',', chunk);
                 string url = $"{ThumbnailsBase}/v1/games/multiget/thumbnails?universeIds={csv}&size=768x432&format=Jpeg&isCircular=false&countPerUniverse=1";
@@ -166,9 +269,21 @@ namespace Bloxstrap.Services
                     var thumbnail = entry.Thumbnails?.FirstOrDefault(x => x.State == "Completed" && IsTrustedImageUrl(x.ImageUrl));
 
                     if (entry.UniverseId > 0 && thumbnail is not null)
+                    {
                         result[entry.UniverseId] = thumbnail.ImageUrl!;
+                        ThumbnailUrlCache[entry.UniverseId] = thumbnail.ImageUrl!;
+
+                        if (GameMetadataService.UpdateImageUrls(entry.UniverseId, null, thumbnail.ImageUrl, save: false))
+                            changed = true;
+                    }
                 }
             }
+
+            if (changed)
+                GameMetadataService.Save();
+
+            if (ThumbnailUrlCache.Count > UrlCacheMaxEntries)
+                ThumbnailUrlCache.Clear();
 
             return result;
         }

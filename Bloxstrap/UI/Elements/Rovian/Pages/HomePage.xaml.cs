@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 
 using Bloxstrap.UI.Elements.Dialogs;
+using Bloxstrap.UI.Utility;
 using Bloxstrap.UI.ViewModels.Rovian;
 
 namespace Bloxstrap.UI.Elements.Rovian.Pages
@@ -12,7 +13,6 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         private const string LOG_IDENT = "HomePage";
 
         private int _discoveryVersion;
-        private int _libraryVersion = -1;
         private bool _discoveryLoaded;
         private bool _refreshInProgress;
 
@@ -36,8 +36,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
         public Task RefreshAsync()
         {
-            if (_libraryVersion != App.Library.Version)
-                RefreshLibrary();
+            RefreshLibrary();
 
             if (App.Settings.Prop.ShowHomeDiscovery)
             {
@@ -61,9 +60,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             try
             {
-                _libraryVersion = App.Library.Version;
-
                 var entries = App.Library.Entries.ToList();
+                int rowCount = Math.Clamp(App.Settings.Prop.HomeRowCount, SettingsViewModel.MinHomeRowCount, SettingsViewModel.MaxHomeRowCount);
 
                 EmptyLibraryPanel.Visibility = entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 LibrarySections.Visibility = entries.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -71,20 +69,20 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 var recent = entries
                     .Where(x => x.LastPlayedAt.HasValue)
                     .OrderByDescending(x => x.LastPlayedAt)
-                    .Take(10)
+                    .Take(rowCount)
                     .Select(x => new ExperienceViewModel(x))
                     .ToList();
 
                 var favorites = entries
                     .Where(x => x.IsFavorite)
                     .OrderByDescending(x => x.LastPlayedAt ?? x.AddedAt)
-                    .Take(10)
+                    .Take(rowCount)
                     .Select(x => new ExperienceViewModel(x))
                     .ToList();
 
                 var added = entries
                     .OrderByDescending(x => x.AddedAt)
-                    .Take(10)
+                    .Take(rowCount)
                     .Select(x => new ExperienceViewModel(x))
                     .ToList();
 
@@ -92,11 +90,12 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 FavoritesList.ItemsSource = favorites;
                 AddedList.ItemsSource = added;
 
+                RecentSection.Visibility = App.Settings.Prop.ShowHomeRecent ? Visibility.Visible : Visibility.Collapsed;
+                FavoritesSection.Visibility = App.Settings.Prop.ShowHomeFavorites && favorites.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                AddedSection.Visibility = App.Settings.Prop.ShowHomeAdded && added.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
                 RecentHint.Visibility = recent.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 RecentScroller.Visibility = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-                FavoritesSection.Visibility = favorites.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-                AddedSection.Visibility = added.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
             catch (Exception ex)
             {
@@ -127,7 +126,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 if (version != _discoveryVersion)
                     return;
 
-                var viewModels = items.Take(12).Select(x => new ExperienceViewModel(x)).ToList();
+                var viewModels = items.Take(DeviceProfile.EffectiveLowEnd ? 8 : 12).Select(x => new ExperienceViewModel(x)).ToList();
 
                 DiscoverList.ItemsSource = viewModels;
 

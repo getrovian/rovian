@@ -152,10 +152,22 @@ namespace Bloxstrap.Services
     public sealed class DiscoveryService
     {
         private const string LOG_IDENT = "DiscoveryService";
+        private static readonly TimeSpan ContentTtl = TimeSpan.FromMinutes(15);
+        private static readonly TimeSpan SearchTtl = TimeSpan.FromMinutes(10);
+        private const int SearchCacheMaxEntries = 48;
+
+        private sealed class SearchEntry
+        {
+            public DiscoverySearchPage Page { get; init; } = new();
+            public DateTime FetchedAt { get; init; }
+        }
 
         private readonly object _lock = new();
         private Task<IReadOnlyList<DiscoverySort>>? _sortsTask;
+        private DateTime _sortsFetchedAt = DateTime.MinValue;
         private readonly Dictionary<string, Task<IReadOnlyList<DiscoveryExperience>>> _sortContentTasks = new();
+        private readonly Dictionary<string, DateTime> _sortContentFetchedAt = new();
+        private readonly Dictionary<string, SearchEntry> _searchCache = new();
 
         public IDiscoveryProvider Provider { get; }
 
@@ -166,26 +178,44 @@ namespace Bloxstrap.Services
 
         public Task<IReadOnlyList<DiscoverySort>> GetSortsAsync(CancellationToken token = default)
         {
+            if (OfflineMode.IsEnabled)
+                return Task.FromResult(GameMetadataService.GetCachedDiscoverySorts());
+
             lock (_lock)
             {
-                if (_sortsTask is null || _sortsTask.IsFaulted || _sortsTask.IsCanceled)
-                    _sortsTask = SafeSortsAsync(token);
+                var task = _sortsTask;
+                bool stale = task is null || task.IsFaulted || task.IsCanceled || DateTime.UtcNow - _sortsFetchedAt > ContentTtl;
 
-                return _sortsTask;
+                if (stale)
+                {
+                    task = SafeSortsAsync(token);
+                    _sortsTask = task;
+                    _sortsFetchedAt = DateTime.UtcNow;
+                }
+
+                return task!;
             }
         }
 
         public Task<IReadOnlyList<DiscoveryExperience>> GetSortContentAsync(string sortId, CancellationToken token = default)
         {
+            if (OfflineMode.IsEnabled)
+                return Task.FromResult(GameMetadataService.GetCachedDiscoveryContent(sortId));
+
             lock (_lock)
             {
-                if (!_sortContentTasks.TryGetValue(sortId, out var task) || task.IsFaulted || task.IsCanceled)
+                bool hasTask = _sortContentTasks.TryGetValue(sortId, out var task);
+                bool stale = !hasTask || task!.IsFaulted || task.IsCanceled ||
+                    !_sortContentFetchedAt.TryGetValue(sortId, out var fetchedAt) || DateTime.UtcNow - fetchedAt > ContentTtl;
+
+                if (stale)
                 {
                     task = SafeSortContentAsync(sortId, token);
                     _sortContentTasks[sortId] = task;
+                    _sortContentFetchedAt[sortId] = DateTime.UtcNow;
                 }
 
-                return task;
+                return task!;
             }
         }
 
@@ -214,9 +244,33 @@ namespace Bloxstrap.Services
             }
         }
 
-        public Task<DiscoverySearchPage> SearchAsync(string query, string? pageToken, CancellationToken token = default)
+        public async Task<DiscoverySearchPage> SearchAsync(string query, string? pageToken, CancellationToken token = default)
         {
-            return Provider.SearchAsync(query, pageToken, token);
+            if (OfflineMode.IsEnabled)
+                return GameMetadataService.GetCachedDiscoverySearch(query ?? "", pageToken) ?? new DiscoverySearchPage();
+
+            string key = $"{(query ?? "").Trim().ToLowerInvariant()}|{pageToken ?? ""}";
+
+            lock (_lock)
+            {
+                if (_searchCache.TryGetValue(key, out var cached) && DateTime.UtcNow - cached.FetchedAt < SearchTtl)
+                    return cached.Page;
+            }
+
+            var page = await Provider.SearchAsync(query ?? "", pageToken, token).ConfigureAwait(false);
+
+            GameMetadataService.MergeDiscoveryItems(page.Items);
+            GameMetadataService.CacheDiscoverySearch(query ?? "", pageToken, page);
+
+            lock (_lock)
+            {
+                if (_searchCache.Count >= SearchCacheMaxEntries)
+                    _searchCache.Clear();
+
+                _searchCache[key] = new SearchEntry { Page = page, FetchedAt = DateTime.UtcNow };
+            }
+
+            return page;
         }
 
         public void ClearCache()
@@ -224,7 +278,10 @@ namespace Bloxstrap.Services
             lock (_lock)
             {
                 _sortsTask = null;
+                _sortsFetchedAt = DateTime.MinValue;
                 _sortContentTasks.Clear();
+                _sortContentFetchedAt.Clear();
+                _searchCache.Clear();
             }
         }
 
@@ -232,7 +289,12 @@ namespace Bloxstrap.Services
         {
             try
             {
-                return await Provider.GetSortsAsync(token).ConfigureAwait(false);
+                var sorts = await Provider.GetSortsAsync(token).ConfigureAwait(false);
+
+                if (sorts.Count > 0)
+                    GameMetadataService.CacheDiscoverySorts(sorts);
+
+                return sorts;
             }
             catch (OperationCanceledException)
             {
@@ -241,7 +303,9 @@ namespace Bloxstrap.Services
             catch (Exception ex)
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to fetch discovery sorts: {ex.Message}");
-                return Array.Empty<DiscoverySort>();
+
+                var cached = GameMetadataService.GetCachedDiscoverySorts();
+                return cached.Count > 0 ? cached : Array.Empty<DiscoverySort>();
             }
         }
 
@@ -249,7 +313,15 @@ namespace Bloxstrap.Services
         {
             try
             {
-                return await Provider.GetSortContentAsync(sortId, token).ConfigureAwait(false);
+                var items = await Provider.GetSortContentAsync(sortId, token).ConfigureAwait(false);
+
+                if (items.Count > 0)
+                {
+                    GameMetadataService.MergeDiscoveryItems(items);
+                    GameMetadataService.CacheDiscoveryContent(sortId, items);
+                }
+
+                return items;
             }
             catch (OperationCanceledException)
             {
@@ -258,7 +330,9 @@ namespace Bloxstrap.Services
             catch (Exception ex)
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to fetch sort '{sortId}': {ex.Message}");
-                return Array.Empty<DiscoveryExperience>();
+
+                var cached = GameMetadataService.GetCachedDiscoveryContent(sortId);
+                return cached.Count > 0 ? cached : Array.Empty<DiscoveryExperience>();
             }
         }
     }

@@ -73,6 +73,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             LastPlayedAt = entry.LastPlayedAt;
             PlayCount = entry.PlayCount;
 
+            FillFromCache(preferCache: true);
+
             PlayCommand = new RelayCommand(Play);
             DetailsCommand = new RelayCommand(() => MainWindow.Current?.OpenDetails(this));
             LikeCommand = new RelayCommand(() => ToggleVote(1));
@@ -98,6 +100,57 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             UpVotes = item.UpVotes;
             DownVotes = item.DownVotes;
             IsSponsored = item.IsSponsored;
+
+            FillFromCache(preferCache: false);
+        }
+
+        /// <summary>
+        /// Fills name, stats, votes and image URLs saved in RovianCache.json. Library
+        /// entries take the cached values (fresher); discovery items only fill gaps.
+        /// </summary>
+        private void FillFromCache(bool preferCache)
+        {
+            if (UniverseId <= 0 || !GameMetadataService.TryGet(UniverseId, out var cached) || cached is null)
+                return;
+
+            if (PlaceId <= 0 && cached.PlaceId > 0)
+                PlaceId = cached.PlaceId;
+
+            if (!String.IsNullOrWhiteSpace(cached.Name) && (preferCache || String.IsNullOrWhiteSpace(Name)))
+                Name = cached.Name;
+
+            if (!String.IsNullOrWhiteSpace(cached.CreatorName) && (preferCache || String.IsNullOrWhiteSpace(CreatorName)))
+                CreatorName = cached.CreatorName;
+
+            if (!String.IsNullOrWhiteSpace(cached.Description) && (preferCache || String.IsNullOrWhiteSpace(Description)))
+                Description = cached.Description;
+
+            if (!String.IsNullOrWhiteSpace(cached.Genre) && (preferCache || String.IsNullOrWhiteSpace(Genre)))
+                Genre = cached.Genre;
+
+            if (cached.Playing > 0 && (preferCache || PlayerCount == 0))
+                PlayerCount = cached.Playing;
+
+            if (cached.Visits > 0 && (preferCache || Visits == 0))
+                Visits = cached.Visits;
+
+            if (cached.FavoritedCount > 0 && preferCache)
+                FavoritedCount = cached.FavoritedCount;
+
+            if (cached.MaxPlayers > 0 && preferCache)
+                MaxPlayers = cached.MaxPlayers;
+
+            if (cached.UpVotes > 0 && (preferCache || UpVotes == 0))
+                UpVotes = cached.UpVotes;
+
+            if (cached.DownVotes > 0 && (preferCache || DownVotes == 0))
+                DownVotes = cached.DownVotes;
+
+            if (String.IsNullOrEmpty(IconUrl) && !String.IsNullOrEmpty(cached.IconUrl))
+                IconUrl = cached.IconUrl;
+
+            if (String.IsNullOrEmpty(ThumbnailUrl) && !String.IsNullOrEmpty(cached.ThumbnailUrl))
+                ThumbnailUrl = cached.ThumbnailUrl;
         }
 
         public ExperienceViewModel(GameDetailResponse details) : this(new LibraryEntry
@@ -292,6 +345,19 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             MaxPlayers = details.MaxPlayers;
             FavoritedCount = details.FavoritedCount;
 
+            GameMetadataService.UpdateFromDetails(details);
+
+            OnPropertyChanged(String.Empty);
+        }
+
+        /// <summary>Applies likes and dislikes from the votes endpoint and saves them to the cache.</summary>
+        public void ApplyVotes(long upVotes, long downVotes)
+        {
+            UpVotes = Math.Max(0, upVotes);
+            DownVotes = Math.Max(0, downVotes);
+
+            GameMetadataService.UpdateVotes(UniverseId, UpVotes, DownVotes);
+
             OnPropertyChanged(String.Empty);
         }
 
@@ -302,6 +368,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
             ThumbnailUrl = url!;
             _imageRequested = false;
+
+            GameMetadataService.UpdateImageUrls(UniverseId, null, url, save: true);
         }
 
         public void SetIconUrl(string? url)
@@ -311,6 +379,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
             IconUrl = url!;
             _imageRequested = false;
+
+            GameMetadataService.UpdateImageUrls(UniverseId, url, null, save: true);
         }
 
         #endregion
@@ -424,7 +494,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                 while (true)
                 {
                     // Let the visible window settle so one batch covers all cards on screen.
-                    await Task.Delay(60).ConfigureAwait(false);
+                    await Task.Delay(DeviceProfile.EffectiveLowEnd ? 100 : 60).ConfigureAwait(false);
 
                     List<ExperienceViewModel> batch;
 
@@ -436,7 +506,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
                             return;
                         }
 
-                        int count = Math.Min(20, EnrichmentQueue.Count);
+                        int count = Math.Min(DeviceProfile.EffectiveLowEnd ? 10 : 20, EnrichmentQueue.Count);
                         batch = EnrichmentQueue.GetRange(0, count);
                         EnrichmentQueue.RemoveRange(0, count);
 
@@ -541,8 +611,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
 
             _imageRequested = true;
             int version = ++_imageVersion;
-            bool lowEnd = App.Settings.Prop.LowEndMode;
-            int decodeWidth = !String.IsNullOrEmpty(ThumbnailUrl) ? (lowEnd ? 320 : 480) : (lowEnd ? 128 : 256);
+            int decodeWidth = DeviceProfile.GetDecodeWidth(!String.IsNullOrEmpty(ThumbnailUrl));
 
             _imageCts?.Cancel();
             _imageCts = null;
@@ -682,6 +751,17 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         {
             try
             {
+                if (App.Settings.Prop.ConfirmRemoveFromLibrary)
+                {
+                    string message = $"Remove \"{Name}\" from your library?";
+                    var result = MainWindow.Current is not null
+                        ? System.Windows.MessageBox.Show(MainWindow.Current, message, "Rovian", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question)
+                        : System.Windows.MessageBox.Show(message, "Rovian", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
+
+                    if (result != System.Windows.MessageBoxResult.Yes)
+                        return;
+                }
+
                 if (App.Library.Remove(UniverseId))
                 {
                     RaiseLibraryState();

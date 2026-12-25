@@ -46,10 +46,16 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             try
             {
                 // Refresh live data from Roblox, then update the saved library copy if present.
+                // In Offline mode these calls return the values saved in RovianCache.json.
                 GameDetailResponse? details = await RobloxApi.GetGameDetailsAsync(_experience.UniverseId);
 
                 if (details is not null)
                     _experience.ApplyDetails(details);
+
+                var votes = await RobloxApi.GetGameVotesAsync(new[] { _experience.UniverseId });
+
+                if (votes.TryGetValue(_experience.UniverseId, out var vote))
+                    _experience.ApplyVotes(vote.UpVotes, vote.DownVotes);
 
                 await ExperienceViewModel.EnrichImagesAsync(new[] { _experience });
 

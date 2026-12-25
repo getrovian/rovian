@@ -7,6 +7,7 @@ using System.Windows.Media.Animation;
 
 using Bloxstrap.Integrations;
 using Bloxstrap.UI.Elements.Rovian.Pages;
+using Bloxstrap.UI.Utility;
 using Bloxstrap.UI.ViewModels.Rovian;
 
 namespace Bloxstrap.UI.Elements.Rovian
@@ -34,6 +35,7 @@ namespace Bloxstrap.UI.Elements.Rovian
         private string _presenceDetails = "Using Rovian";
 
         private bool _ready;
+        private bool _launcherUpdateNotified;
 
         public MainWindow(string initialPage = "home")
         {
@@ -50,7 +52,12 @@ namespace Bloxstrap.UI.Elements.Rovian
 
             Navigate(String.IsNullOrWhiteSpace(initialPage) ? "home" : initialPage, addToHistory: false);
 
+            // Keeps RovianCache.json up to date in the background (every minute by default).
+            Services.GameMetadataService.Start();
+
             RefreshRichPresence();
+
+            _ = CheckLauncherUpdateAsync();
         }
 
         /// <summary>Starts, stops or restarts the launcher Discord presence from the settings.</summary>
@@ -77,20 +84,42 @@ namespace Bloxstrap.UI.Elements.Rovian
         {
             try
             {
-                var state = App.State.Prop.MainWindow;
+                // Read the screen size so the window always fits, including the first run
+                // where no size was saved yet and after the screen resolution changed.
+                double workWidth = SystemParameters.WorkArea.Width;
+                double workHeight = SystemParameters.WorkArea.Height;
+                bool widthRestored = false;
+                bool heightRestored = false;
 
-                if (state.Width >= MinWidth)
-                    Width = state.Width;
-
-                if (state.Height >= MinHeight)
-                    Height = state.Height;
-
-                if (state.Left > 0 && state.Top > 0 && state.Left < SystemParameters.VirtualScreenWidth && state.Top < SystemParameters.VirtualScreenHeight)
+                if (App.Settings.Prop.RememberWindowSize)
                 {
-                    WindowStartupLocation = WindowStartupLocation.Manual;
-                    Left = state.Left;
-                    Top = state.Top;
+                    var state = App.State.Prop.MainWindow;
+
+                    if (state.Width >= MinWidth)
+                    {
+                        Width = state.Width;
+                        widthRestored = true;
+                    }
+
+                    if (state.Height >= MinHeight)
+                    {
+                        Height = state.Height;
+                        heightRestored = true;
+                    }
+
+                    if (state.Left > 0 && state.Top > 0 && state.Left < SystemParameters.VirtualScreenWidth && state.Top < SystemParameters.VirtualScreenHeight)
+                    {
+                        WindowStartupLocation = WindowStartupLocation.Manual;
+                        Left = state.Left;
+                        Top = state.Top;
+                    }
                 }
+
+                if (workWidth > 0 && (!widthRestored || Width > workWidth))
+                    Width = Math.Min(Width, Math.Max(MinWidth, workWidth - 32));
+
+                if (workHeight > 0 && (!heightRestored || Height > workHeight))
+                    Height = Math.Min(Height, Math.Max(MinHeight, workHeight - 32));
             }
             catch (Exception ex)
             {
@@ -102,15 +131,21 @@ namespace Bloxstrap.UI.Elements.Rovian
         {
             try
             {
-                var state = App.State.Prop.MainWindow;
+                if (!String.IsNullOrEmpty(_currentKey))
+                    App.State.Prop.LastPage = _currentKey;
 
-                state.Width = ActualWidth;
-                state.Height = ActualHeight;
-
-                if (WindowState == System.Windows.WindowState.Normal)
+                if (App.Settings.Prop.RememberWindowSize)
                 {
-                    state.Left = Left;
-                    state.Top = Top;
+                    var state = App.State.Prop.MainWindow;
+
+                    state.Width = ActualWidth;
+                    state.Height = ActualHeight;
+
+                    if (WindowState == System.Windows.WindowState.Normal)
+                    {
+                        state.Left = Left;
+                        state.Top = Top;
+                    }
                 }
 
                 App.State.Save();
@@ -124,6 +159,19 @@ namespace Bloxstrap.UI.Elements.Rovian
         private void Window_Closing(object sender, CancelEventArgs e)
         {
             SaveWindowState();
+
+            Services.GameMetadataService.Stop();
+            Services.GameMetadataService.Save();
+
+            try
+            {
+                if (App.Settings.Loaded)
+                    App.Settings.Save();
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Could not save settings: {ex.Message}");
+            }
 
             _richPresence?.Dispose();
             _richPresence = null;
@@ -254,7 +302,7 @@ namespace Bloxstrap.UI.Elements.Rovian
         /// </summary>
         private void PlayPageTransition(UserControl page)
         {
-            if (App.Settings.Prop.LowEndMode)
+            if (DeviceProfile.EffectiveLowEnd || App.Settings.Prop.DisableAnimations)
             {
                 page.Opacity = 1;
                 page.RenderTransform = Transform.Identity;
@@ -294,7 +342,7 @@ namespace Bloxstrap.UI.Elements.Rovian
         /// </summary>
         private void PlayTitleTransition()
         {
-            if (App.Settings.Prop.LowEndMode)
+            if (DeviceProfile.EffectiveLowEnd || App.Settings.Prop.DisableAnimations)
             {
                 PageTitle.Opacity = 1;
                 PageTitle.RenderTransform = Transform.Identity;
@@ -387,8 +435,38 @@ namespace Bloxstrap.UI.Elements.Rovian
             }
         }
 
+        private async Task CheckLauncherUpdateAsync()
+        {
+            if (!App.Settings.Prop.AutoCheckLauncherUpdates || Services.OfflineMode.IsEnabled)
+                return;
+
+            try
+            {
+                var release = await App.GetLatestRelease();
+
+                if (release is null || String.IsNullOrWhiteSpace(release.TagName))
+                    return;
+
+                if (Utilities.CompareVersions(release.TagName, App.Version) != VersionComparison.GreaterThan)
+                    return;
+
+                if (_launcherUpdateNotified)
+                    return;
+
+                _launcherUpdateNotified = true;
+                ShowToast("Update available", $"Rovian {release.TagName} is available. Open Settings to update.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Could not check for a launcher update: {ex.Message}");
+            }
+        }
+
         public void ShowToast(string title, string message = "")
         {
+            if (!App.Settings.Prop.ShowToasts)
+                return;
+
             Toast.Title = title;
             Toast.Message = message;
             Toast.Show();

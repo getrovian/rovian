@@ -61,6 +61,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             StartPageHome.IsChecked = page == "home";
             StartPageLibrary.IsChecked = page == "library";
             StartPageDiscovery.IsChecked = page == "discovery";
+            StartPageLast.IsChecked = page == "last";
 
             _ready = true;
         }
@@ -70,10 +71,11 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (!_ready || sender is not RadioButton button || button.Tag is not string name)
                 return;
 
-            if (name is not ("home" or "library" or "discovery"))
+            if (name is not ("home" or "library" or "discovery" or "last"))
                 return;
 
             App.Settings.Prop.StartPage = name;
+            _viewModel.QueueSave();
         }
 
         private void LoadLibrarySortSelection()
@@ -98,6 +100,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
 
             App.Settings.Prop.LibrarySort = sort;
+            _viewModel.QueueSave();
         }
 
         private void Theme_Checked(object sender, RoutedEventArgs e)
@@ -109,6 +112,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
 
             App.Settings.Prop.Theme = theme;
+            _viewModel.QueueSave();
 
             try
             {
@@ -125,6 +129,35 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             ImageLoader.ClearCache();
             MainWindow.Current?.ShowToast("Image cache cleared", "Game images will load again when needed.");
+        }
+
+        private void SelectThumbnailFolder_Click(object sender, RoutedEventArgs e)
+        {
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog
+            {
+                Description = "Choose a folder for Rovian thumbnails",
+                UseDescriptionForTitle = true,
+                ShowNewFolderButton = true
+            };
+
+            string current = _viewModel.ThumbnailCacheFolderDisplay;
+
+            if (Directory.Exists(current))
+                dialog.SelectedPath = current;
+
+            if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                return;
+
+            _viewModel.ThumbnailCacheFolder = dialog.SelectedPath;
+            MainWindow.Current?.ShowToast("Thumbnail folder changed", "Click Save to keep this folder.");
+        }
+
+        private void ClearThumbnailCache_Click(object sender, RoutedEventArgs e)
+        {
+            ThumbnailDiskCache.Clear();
+            ImageLoader.ClearCache();
+            _viewModel.RefreshThumbnailCacheInfo();
+            MainWindow.Current?.ShowToast("Thumbnail cache cleared", "Saved game images were removed from this PC.");
         }
 
         private void OpenAdvancedSettings_Click(object sender, RoutedEventArgs e)

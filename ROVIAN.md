@@ -47,14 +47,57 @@ opened inside the Rovian window.
   reload, so Home and Library stay in sync.
 - Playing an experience calls `RecordPlay`, which adds the experience to the
   library if needed, updates its metadata and sets `LastPlayedAt`.
-- `Settings.json` gains Rovian options: `StartWithWindows`, `ShowLaunchProgress`,
-  `LowEndMode`, `StartPage` (home, library or discovery, used when the launcher
-  opens), `AlwaysOnTop`, `ShowHomeDiscovery` (Home trending row),
-  `LibrarySort` (added, played or name) and `UseLauncherPresence`. Low-end mode
-  adds 9 cards per batch instead of 18, lowers
-  the image cache to 8 MB / 24 images, decodes images at a smaller size and turns
-  off page transitions. All other options are the existing Corestrap settings.
-  The settings page also has a button to clear the in-memory image cache.
+-   `Settings.json` gains Rovian options: `StartWithWindows`, `ShowLaunchProgress`,
+  `LowEndMode`, `AutoDetectPerformance`, `EnableThumbnailDiskCache`,
+  `ThumbnailCacheSizeGb` (5 to 50, default 10), `ThumbnailCacheFolder` (empty
+  means `Thumbnails` inside the install folder), `OfflineMode` (default off) and
+  `MetadataRefreshMinutes` (1 to 15, default 1), `StartPage` (home, library or
+  discovery, used when the launcher opens, including `last` for the last opened
+  page), `AlwaysOnTop`, `ShowHomeDiscovery` (Home trending row), `ShowHomeRecent`,
+  `ShowHomeFavorites` and `ShowHomeAdded` (Home rows), `ConfirmRemoveFromLibrary`,
+  `DisableAnimations` (reduce motion), `RememberWindowSize`,
+  `WPFSoftwareRender` (software rendering, applied on the next start),
+  `LibrarySort` (added, played or name), `UseLauncherPresence`, `HomeRowCount`
+  (5 to 15 cards per Home row, default 10), `ShowToasts` (pop-up messages) and
+  `AutoCheckLauncherUpdates` (check GitHub for a newer Rovian version when the
+  launcher opens and show a message). The Settings page has an Updates section
+  with the current version, a Check now button, a link to the releases page and
+  the two update check toggles. Low-end mode
+  adds 6 cards per batch instead of 18, lowers the image cache to 8 MB / 16
+  images, limits image downloads to 2 at a time, decodes images at a smaller
+  size and turns off page transitions. `DeviceProfile` detects RAM, CPU threads
+  and the primary screen resolution; `AutoDetectPerformance` turns low-end mode
+  on by itself on devices with 4 GB RAM or less or 2 CPU threads or less. The
+  screen resolution picks the image decode size and keeps the window inside the
+  screen. The settings page also has a button to clear the in-memory image
+  cache. Settings save to `Settings.json` in the install folder automatically
+  about 0.6 seconds after the last change, and again when the main window
+  closes. The Save button saves at once.
+- `GameMetadataService` owns `RovianCache.json` in the install folder. Each
+  entry stores universe ID, place ID, name, creator, description, genre, visits,
+  favorites, likes, dislikes, CCU (playing), max players, icon/thumbnail URLs,
+  the matching `.rvthumb` file names and an update time, plus cached discovery
+  sorts, category pages and search pages for Offline Mode. While the launcher
+  window is open a background loop refreshes the cached details and votes from
+  Roblox (every 1 minute by default, up to 200 experiences per pass, oldest
+  update first). `OfflineMode` in Settings cancels that loop and makes
+  `RobloxApi`, `ImageLoader` and `DiscoveryService` read from the cache file and
+  the thumbnail folder instead of the network; pages only show what was saved
+  before and load from disk. The Settings page has the Offline Mode toggle, the
+  refresh interval slider and the cache status/path.
+- `ThumbnailDiskCache` keeps downloaded thumbnail and icon files in a folder on
+  disk as `.rvthumb` files. The folder defaults to `Thumbnails` inside the
+  install folder. The settings page has a toggle, a 5 to 50 GB size slider
+  (10 GB default), a usage bar, a folder picker and a clear button. When the
+  folder is over the limit, the least recently used files are deleted first.
+  Only `.rvthumb` files are counted or deleted, so choosing an existing folder
+  never touches other files.
+- `ImageLoader` checks the memory cache, then the disk cache, then the network.
+  Downloaded images are saved to the disk cache. In Offline Mode it only reads
+  saved files and never downloads. `RobloxApi` remembers thumbnail and icon URLs
+  for the run, and `DiscoveryService` caches sorts, category content and search
+  pages with a 15 minute (content) or 10 minute (search) time to live, and saves
+  them to `RovianCache.json` for Offline Mode.
 - Discord Rich Presence uses `DiscordAppId` from `Settings.json` (Settings page,
   Integrations). The application ID comes from a Discord application and defines
   the name and icons shown in Discord. With an empty ID, Rich Presence stays off.
@@ -93,6 +136,7 @@ Rovian:
 | --- | --- |
 | Place ID to universe ID | `https://apis.roblox.com/universes/v1/places/{placeId}/universe` |
 | Game details | `https://games.roblox.com/v1/games?universeIds=...` |
+| Likes and dislikes | `https://games.roblox.com/v1/games/votes?universeIds=...` |
 | Wide thumbnails | `https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds=...&size=768x432&format=Jpeg&isCircular=false&countPerUniverse=1` |
 | Icons | `https://thumbnails.roblox.com/v1/games/icons?universeIds=...&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false` |
 | Explore categories | `https://apis.roblox.com/explore-api/v1/get-sorts?sessionId=...` |

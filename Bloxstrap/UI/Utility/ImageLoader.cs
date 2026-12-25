@@ -7,31 +7,20 @@ namespace Bloxstrap.UI.Utility
     /// Only absolute http(s) URLs are accepted. Images are frozen after decoding
     /// so they can be created off the UI thread and bound safely.
     /// The cache is a bounded LRU so scrolling through many experiences on a
-    /// low-end device does not keep every decoded bitmap in memory.
+    /// low-end device does not keep every decoded bitmap in memory. Downloaded
+    /// files can also be kept on disk (see <see cref="ThumbnailDiskCache"/>) so
+    /// they load faster after a restart.
     /// </summary>
     public static class ImageLoader
     {
         private const string LOG_IDENT = "ImageLoader";
         private const int MaxBytes = 8 * 1024 * 1024;
-        private const long DefaultCacheBudgetBytes = 24L * 1024 * 1024;
-        private const int DefaultCacheMaxEntries = 64;
+        private const long DefaultCacheBudgetBytes = 48L * 1024 * 1024;
+        private const int DefaultCacheMaxEntries = 96;
         private const long LowEndCacheBudgetBytes = 8L * 1024 * 1024;
-        private const int LowEndCacheMaxEntries = 24;
+        private const int LowEndCacheMaxEntries = 16;
 
-        private static bool IsLowEndMode
-        {
-            get
-            {
-                try
-                {
-                    return App.Settings.Prop.LowEndMode;
-                }
-                catch
-                {
-                    return false;
-                }
-            }
-        }
+        private static bool IsLowEndMode => DeviceProfile.EffectiveLowEnd;
 
         private static long CacheBudgetBytes => IsLowEndMode ? LowEndCacheBudgetBytes : DefaultCacheBudgetBytes;
         private static int CacheMaxEntries => IsLowEndMode ? LowEndCacheMaxEntries : DefaultCacheMaxEntries;
@@ -55,6 +44,7 @@ namespace Bloxstrap.UI.Utility
         private static readonly LinkedList<CacheEntry> CacheOrder = new();
         private static long _cacheWeight;
         private static readonly SemaphoreSlim Gate = new(4, 4);
+        private static readonly SemaphoreSlim LowEndGate = new(2, 2);
 
         public static async Task<BitmapImage?> LoadAsync(string? url, int decodePixelWidth = 320, CancellationToken token = default)
         {
@@ -66,12 +56,24 @@ namespace Bloxstrap.UI.Utility
             if (TryGetCached(key, out var cached) && cached is not null)
                 return cached;
 
+            bool lowEnd = IsLowEndMode;
+            bool lowEndGate = false;
+
             try
             {
+                if (lowEnd)
+                {
+                    await LowEndGate.WaitAsync(token).ConfigureAwait(false);
+                    lowEndGate = true;
+                }
+
                 await Gate.WaitAsync(token).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
+                if (lowEndGate)
+                    LowEndGate.Release();
+
                 return null;
             }
 
@@ -81,6 +83,22 @@ namespace Bloxstrap.UI.Utility
                     return cached;
 
                 if (token.IsCancellationRequested)
+                    return null;
+
+                // Saved file from an earlier run: decode it without a network request.
+                if (ThumbnailDiskCache.TryRead(url!, out byte[]? diskBytes) && diskBytes is not null)
+                {
+                    var diskBitmap = Decode(diskBytes, decodePixelWidth);
+
+                    if (diskBitmap is not null)
+                    {
+                        AddToCache(key, diskBitmap);
+                        return diskBitmap;
+                    }
+                }
+
+                // In Offline mode only the saved thumbnail files are used.
+                if (Services.OfflineMode.IsEnabled)
                     return null;
 
                 using var response = await App.HttpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
@@ -98,17 +116,12 @@ namespace Bloxstrap.UI.Utility
                 if (bytes.Length == 0 || bytes.Length > MaxBytes)
                     return null;
 
-                using var stream = new MemoryStream(bytes);
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.DecodePixelWidth = decodePixelWidth;
-                bitmap.StreamSource = stream;
-                bitmap.EndInit();
-                bitmap.Freeze();
+                var bitmap = Decode(bytes, decodePixelWidth);
 
-                if (token.IsCancellationRequested)
+                if (bitmap is null || token.IsCancellationRequested)
                     return null;
+
+                ThumbnailDiskCache.Write(url!, bytes);
 
                 AddToCache(key, bitmap);
                 return bitmap;
@@ -125,6 +138,30 @@ namespace Bloxstrap.UI.Utility
             finally
             {
                 Gate.Release();
+
+                if (lowEndGate)
+                    LowEndGate.Release();
+            }
+        }
+
+        private static BitmapImage? Decode(byte[] bytes, int decodePixelWidth)
+        {
+            try
+            {
+                using var stream = new MemoryStream(bytes);
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.DecodePixelWidth = decodePixelWidth;
+                bitmap.StreamSource = stream;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                return bitmap;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to decode image: {ex.Message}");
+                return null;
             }
         }
 

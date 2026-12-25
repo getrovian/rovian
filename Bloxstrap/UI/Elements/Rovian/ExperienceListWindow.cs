@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
 
+using Bloxstrap.UI.Utility;
 using Bloxstrap.UI.ViewModels.Rovian;
 
 namespace Bloxstrap.UI.Elements.Rovian
@@ -13,26 +14,13 @@ namespace Bloxstrap.UI.Elements.Rovian
     public sealed class ExperienceListWindow
     {
         public const int DefaultBatchSize = 18;
-        public const int LowEndBatchSize = 9;
+        public const int LowEndBatchSize = 6;
         public const double LoadMoreThreshold = 360;
 
         /// <summary>Number of cards added per batch. Smaller in low-end mode.</summary>
         public int BatchSize => IsLowEndMode ? LowEndBatchSize : DefaultBatchSize;
 
-        private static bool IsLowEndMode
-        {
-            get
-            {
-                try
-                {
-                    return App.Settings.Prop.LowEndMode;
-                }
-                catch
-                {
-                    return false;
-                }
-            }
-        }
+        private static bool IsLowEndMode => DeviceProfile.EffectiveLowEnd;
 
         private readonly ObservableCollection<ExperienceViewModel> _items;
         private readonly ScrollViewer? _scroller;

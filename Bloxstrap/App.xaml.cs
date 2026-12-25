@@ -165,9 +165,13 @@ namespace Bloxstrap
 
         }
 
+        public static bool HasNoPublishedReleases { get; private set; }
+
         public static async Task<GithubRelease?> GetLatestRelease()
         {
             const string LOG_IDENT = "App::GetLatestRelease";
+
+            HasNoPublishedReleases = false;
 
             try
             {
@@ -180,6 +184,11 @@ namespace Bloxstrap
                 }
 
                 return releaseInfo;
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                HasNoPublishedReleases = true;
+                Logger.WriteLine(LOG_IDENT, "No releases are published for this repository");
             }
             catch (Exception ex)
             {

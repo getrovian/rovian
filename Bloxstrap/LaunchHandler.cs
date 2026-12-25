@@ -209,7 +209,10 @@ namespace Bloxstrap
         {
             string startPage = App.Settings.Prop.StartPage;
 
-            if (String.IsNullOrWhiteSpace(startPage))
+            if (startPage == "last")
+                startPage = App.State.Prop.LastPage;
+
+            if (startPage is not ("home" or "library" or "discovery"))
                 startPage = "home";
 
             LaunchRovian(startPage);

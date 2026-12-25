@@ -99,11 +99,35 @@
                 </Grid>
             </Border>
 
+            <controls:OptionControl
+                Description="Turn off page slide and fade animations. Useful if transitions feel slow or distracting."
+                Header="Reduce motion">
+                <ui:ToggleSwitch IsChecked="{Binding DisableAnimations, Mode=TwoWay}" />
+            </controls:OptionControl>
+
             <!--  Home and library  -->
             <TextBlock
                 Margin="0,20,0,4"
                 Style="{StaticResource RovianSectionTitle}"
                 Text="Home and library" />
+            <controls:OptionControl
+                Description="Show the Recently played row on the Home page."
+                Header="Show recently played on Home">
+                <ui:ToggleSwitch IsChecked="{Binding ShowHomeRecent, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Show the Favorites row on the Home page."
+                Header="Show favorites on Home">
+                <ui:ToggleSwitch IsChecked="{Binding ShowHomeFavorites, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Show the Recently added row on the Home page."
+                Header="Show recently added on Home">
+                <ui:ToggleSwitch IsChecked="{Binding ShowHomeAdded, Mode=TwoWay}" />
+            </controls:OptionControl>
+
             <controls:OptionControl
                 Description="Show the trending experiences row on the Home page."
                 Header="Show Discovery on Home">
@@ -155,6 +179,48 @@
                 </Grid>
             </Border>
 
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="14"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="Cards per Home row" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                Style="{StaticResource RovianMutedText}"
+                                Text="How many experiences show in each row on the Home page." />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            FontSize="13"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="{Binding HomeRowCountText}" />
+                    </Grid>
+                    <Slider
+                        Margin="0,6,0,0"
+                        AutomationProperties.Name="Cards per Home row"
+                        IsSnapToTickEnabled="True"
+                        Maximum="15"
+                        Minimum="5"
+                        SmallChange="1"
+                        TickFrequency="1"
+                        Value="{Binding HomeRowCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Border>
+
+            <controls:OptionControl
+                Description="Ask before you remove an experience from your library."
+                Header="Confirm before removing from library">
+                <ui:ToggleSwitch IsChecked="{Binding ConfirmRemoveFromLibrary, Mode=TwoWay}" />
+            </controls:OptionControl>
+
             <!--  Startup  -->
             <TextBlock
                 Margin="0,20,0,4"
@@ -166,11 +232,6 @@
                 <ui:ToggleSwitch IsChecked="{Binding StartWithWindows, Mode=TwoWay}" />
             </controls:OptionControl>
 
-            <controls:OptionControl
-                Description="Check for a newer Rovian release before Roblox starts."
-                Header="Check for Rovian updates">
-                <ui:ToggleSwitch IsChecked="{Binding CheckForUpdates, Mode=TwoWay}" />
-            </controls:OptionControl>
 
             <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
                 <Grid>
@@ -213,6 +274,13 @@
                             Tag="discovery"
                             Checked="StartPage_Checked"
                             Content="Discovery" />
+                        <RadioButton
+                            x:Name="StartPageLast"
+                            GroupName="RovianStartPage"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="last"
+                            Checked="StartPage_Checked"
+                            Content="Last page" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -252,12 +320,248 @@
             </controls:OptionControl>
 
             <controls:OptionControl
+                Description="Detect low-end hardware and screen resolution automatically. Low-end devices load fewer experiences at once, use smaller images and turn off page animations. Save to apply."
+                Header="Detect device and screen size automatically">
+                <ui:ToggleSwitch IsChecked="{Binding AutoDetectPerformance, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <Border Margin="0,4,0,0" Padding="16,12" Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="14"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Detected device" />
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="{Binding DetectedDeviceText}" />
+                </StackPanel>
+            </Border>
+
+            <controls:OptionControl
                 Description="Remove all downloaded game images from memory. They load again the next time you open a page."
                 Header="Image cache">
                 <ui:Button
                     MinWidth="96"
                     Click="ClearImageCache_Click"
                     Content="Clear cache" />
+            </controls:OptionControl>
+
+            <!--  Thumbnail cache  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Thumbnail cache" />
+            <Border Padding="16,14" Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="14"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="Save game thumbnails on this PC" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                Style="{StaticResource RovianMutedText}"
+                                Text="Keep downloaded game images in a folder on your PC so pages open faster next time. Old images are removed first when the folder reaches the size you choose. Game name, visits, favourites, likes, CCU and thumbnail file names are saved in RovianCache.json."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ui:ToggleSwitch
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding EnableThumbnailDiskCache, Mode=TwoWay}" />
+                    </Grid>
+
+                    <StackPanel Margin="0,12,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                FontSize="13"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="Maximum size" />
+                            <TextBlock
+                                Grid.Column="1"
+                                FontSize="13"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding ThumbnailCacheSizeText}" />
+                        </Grid>
+                        <Slider
+                            Margin="0,4,0,0"
+                            AutomationProperties.Name="Thumbnail cache maximum size"
+                            IsSnapToTickEnabled="True"
+                            LargeChange="5"
+                            Maximum="50"
+                            Minimum="5"
+                            SmallChange="1"
+                            TickFrequency="5"
+                            Value="{Binding ThumbnailCacheSizeGb, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ProgressBar
+                            Height="8"
+                            Margin="0,8,0,0"
+                            Maximum="100"
+                            Minimum="0"
+                            Value="{Binding ThumbnailCacheUsagePercent, Mode=OneWay}" />
+                        <TextBlock
+                            Margin="0,6,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="{Binding ThumbnailCacheUsageText}" />
+                    </StackPanel>
+
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="13"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="Folder" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="{Binding ThumbnailCacheFolderDisplay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <ui:Button
+                                MinWidth="112"
+                                Click="SelectThumbnailFolder_Click"
+                                Content="Select folder"
+                                Icon="Folder24" />
+                            <ui:Button
+                                Margin="8,0,0,0"
+                                MinWidth="84"
+                                Click="ClearThumbnailCache_Click"
+                                Content="Clear"
+                                Icon="Delete24" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!--  Offline mode  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Offline mode" />
+            <controls:OptionControl
+                Description="Stops the background cache updater and skips Roblox and GitHub requests. Home, Library, Details, Discovery and saved thumbnails load from RovianCache.json and the thumbnail folder, so pages only show experiences you opened before and may take longer to load."
+                Header="Offline Mode">
+                <ui:ToggleSwitch IsChecked="{Binding OfflineMode, Mode=TwoWay}" />
+            </controls:OptionControl>
+            <Border Margin="0,4,0,0" Padding="16,14" Style="{StaticResource RovianCard}">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="14"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Saved game details" />
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="{Binding MetadataCacheStatusText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                        Text="{Binding MetadataCachePath}"
+                        TextWrapping="Wrap" />
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="13"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="Update saved details" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                Style="{StaticResource RovianMutedText}"
+                                Text="The background updater refreshes name, visits, favourites, likes and CCU from Roblox. It stops while Offline Mode is on." />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            FontSize="13"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="{Binding MetadataRefreshMinutesText}" />
+                    </Grid>
+                    <Slider
+                        Margin="0,6,0,0"
+                        AutomationProperties.Name="Saved details update interval"
+                        IsSnapToTickEnabled="True"
+                        LargeChange="2"
+                        Maximum="15"
+                        Minimum="1"
+                        SmallChange="1"
+                        TickFrequency="1"
+                        Value="{Binding MetadataRefreshMinutes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Border>
+
+            <!--  Updates  -->
+            <TextBlock
+                Margin="0,20,0,4"
+                Style="{StaticResource RovianSectionTitle}"
+                Text="Updates" />
+            <Border Padding="16,14" Style="{StaticResource RovianCard}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="14"
+                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                            Text="{Binding RovianVersionText}" />
+                        <TextBlock
+                            Margin="0,4,0,0"
+                            Style="{StaticResource RovianMutedText}"
+                            Text="{Binding UpdateStatusText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <ui:Button
+                            MinWidth="104"
+                            Command="{Binding CheckUpdatesCommand}"
+                            Content="Check now"
+                            Icon="ArrowSync24" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            MinWidth="104"
+                            Command="{Binding OpenReleasesCommand}"
+                            Content="Releases"
+                            Icon="ArrowDownload24" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <controls:OptionControl
+                Description="Check for a newer Rovian version when the launcher opens and show a message if one is ready."
+                Header="Check for Rovian updates on start">
+                <ui:ToggleSwitch IsChecked="{Binding AutoCheckLauncherUpdates, Mode=TwoWay}" />
+            </controls:OptionControl>
+            <controls:OptionControl
+                Description="Check for a newer Rovian release before Roblox starts."
+                Header="Check for Rovian updates before Roblox starts">
+                <ui:ToggleSwitch IsChecked="{Binding CheckForUpdates, Mode=TwoWay}" />
             </controls:OptionControl>
 
             <!--  Integrations  -->
@@ -333,9 +637,26 @@
                 Style="{StaticResource RovianSectionTitle}"
                 Text="Application" />
             <controls:OptionControl
+                Description="Show small messages at the bottom of the window, for example when settings are saved."
+                Header="Show messages">
+                <ui:ToggleSwitch IsChecked="{Binding ShowToasts, Mode=TwoWay}" />
+            </controls:OptionControl>
+            <controls:OptionControl
                 Description="Keep the Rovian window in front of other windows."
                 Header="Always on top">
                 <ui:ToggleSwitch IsChecked="{Binding AlwaysOnTop, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Open Rovian with the same window size and position as last time. Turn off to open centered with the default size."
+                Header="Remember window size and position">
+                <ui:ToggleSwitch IsChecked="{Binding RememberWindowSize, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Description="Draw the Rovian window with the CPU instead of the graphics card. Use it if the window flickers or has blank areas. Takes effect after Rovian restarts."
+                Header="Use software rendering">
+                <ui:ToggleSwitch IsChecked="{Binding UseSoftwareRendering, Mode=TwoWay}" />
             </controls:OptionControl>
 
             <controls:OptionControl
@@ -359,7 +680,7 @@
                         Grid.Column="0"
                         VerticalAlignment="Center"
                         Style="{StaticResource RovianMutedText}"
-                        Text="Settings are stored in Settings.json inside the Rovian install folder." />
+                        Text="Changes save automatically to Settings.json inside the Rovian install folder." />
                     <ui:Button
                         Grid.Column="1"
                         MinWidth="88"
