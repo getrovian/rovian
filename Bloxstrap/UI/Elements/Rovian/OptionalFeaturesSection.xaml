@@ -16,7 +16,7 @@
             Text="Extra features you can turn on or off. Changes apply right away and are stored in OptionalFeatures.json inside the Rovian install folder." />
 
         <controls:OptionControl
-            Description="Keep the Library filter text and the Favorites only switch when you come back to the page."
+            Description="Keep the Library filter text, the Favorites only switch and the chosen sort order when you come back to the page."
             Header="Remember library filters">
             <ui:ToggleSwitch IsChecked="{Binding RememberLibraryFilters, Mode=TwoWay}" />
         </controls:OptionControl>

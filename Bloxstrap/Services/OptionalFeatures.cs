@@ -16,6 +16,8 @@ namespace Bloxstrap.Services
 
         public bool LibraryFavoritesOnly { get; set; } = false;
 
+        public string LibrarySort { get; set; } = "";
+
         public List<string> RecentSearches { get; set; } = new();
     }
 
@@ -56,6 +58,9 @@ namespace Bloxstrap.Services
 
                 if (Manager.Prop.LibraryFilterText is null)
                     Manager.Prop.LibraryFilterText = "";
+
+                if (Manager.Prop.LibrarySort is null)
+                    Manager.Prop.LibrarySort = "";
             }
             catch (Exception ex)
             {
@@ -134,6 +139,21 @@ namespace Bloxstrap.Services
                     return;
 
                 Settings.LibraryFavoritesOnly = value;
+                Save();
+            }
+        }
+
+        public static string LibrarySort
+        {
+            get => Settings.LibrarySort;
+            set
+            {
+                value ??= "";
+
+                if (Settings.LibrarySort == value)
+                    return;
+
+                Settings.LibrarySort = value;
                 Save();
             }
         }

@@ -241,11 +241,20 @@
                                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                 Text="{Binding ExperienceIdText}" />
                         </StackPanel>
-                        <ui:Button
+                        <StackPanel
                             Grid.Column="1"
-                            Command="{Binding OpenRobloxPageCommand}"
-                            Content="Open on Roblox"
-                            Icon="Open24" />
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <ui:Button
+                                Click="CopyLink_Click"
+                                Content="Copy link"
+                                Icon="Copy24" />
+                            <ui:Button
+                                Margin="8,0,0,0"
+                                Command="{Binding OpenRobloxPageCommand}"
+                                Content="Open on Roblox"
+                                Icon="Open24" />
+                        </StackPanel>
                     </Grid>
                 </StackPanel>
             </Border>

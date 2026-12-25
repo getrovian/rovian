@@ -79,6 +79,33 @@ namespace Bloxstrap.UI.Elements.Rovian
             return placeId;
         }
 
+        /// <summary>
+        /// Extracts every valid place id from text that may contain several links or ids.
+        /// Several links can be separated by new lines, spaces, commas or semicolons.
+        /// </summary>
+        public static List<long> ParsePlaceIds(string? input)
+        {
+            var ids = new List<long>();
+
+            if (String.IsNullOrWhiteSpace(input))
+                return ids;
+
+            foreach (string token in Regex.Split(input, @"[\s,;]+"))
+            {
+                string part = token.Trim().Trim('"', '\'', '<', '>', '(', ')', '[', ']');
+
+                if (part.Length == 0)
+                    continue;
+
+                long? placeId = ParsePlaceId(part);
+
+                if (placeId is long value && value > 0 && !ids.Contains(value))
+                    ids.Add(value);
+            }
+
+            return ids;
+        }
+
         private async void Add_Click(object sender, RoutedEventArgs e)
         {
             await SubmitAsync();
@@ -89,67 +116,107 @@ namespace Bloxstrap.UI.Elements.Rovian
             if (_busy)
                 return;
 
-            long? placeId = ParsePlaceId(InputBox.Text);
+            List<long> placeIds = ParsePlaceIds(InputBox.Text);
 
-            if (placeId is null or <= 0)
+            if (placeIds.Count == 0)
             {
-                ShowStatus("Enter a Roblox experience link (roblox.com/games/…) or a numeric place ID.", true);
+                ShowStatus("Enter one or more Roblox experience links (roblox.com/games/…) or numeric place IDs.", true);
                 return;
             }
 
             SetBusy(true);
 
+            int added = 0;
+            int updated = 0;
+            int failed = 0;
+
             try
             {
-                ShowStatus("Looking up experience…", false);
-
-                long? universeId = await RobloxApi.ResolveUniverseIdAsync(placeId.Value);
-
-                if (universeId is null or <= 0)
+                for (int i = 0; i < placeIds.Count; i++)
                 {
-                    ShowStatus("Roblox did not recognise that ID. Check the link or place ID and try again.", true);
-                    return;
-                }
+                    long placeId = placeIds[i];
 
-                GameDetailResponse? details = await RobloxApi.GetGameDetailsAsync(universeId.Value);
+                    ShowStatus(placeIds.Count > 1 ? $"Adding {i + 1} of {placeIds.Count}…" : "Looking up experience…", false);
 
-                if (details is null || String.IsNullOrWhiteSpace(details.Name))
-                {
-                    ShowStatus("Could not load that experience from Roblox. Check your connection and try again.", true);
-                    return;
-                }
-
-                var experience = new ExperienceViewModel(details);
-
-                // Prefer the canonical place id returned by Roblox.
-                if (experience.PlaceId <= 0)
-                    experience = new ExperienceViewModel(new LibraryEntry
+                    try
                     {
-                        UniverseId = universeId.Value,
-                        PlaceId = placeId.Value,
-                        Name = details.Name,
-                        CreatorName = details.Creator?.Name ?? "",
-                        Description = details.Description ?? "",
-                        Genre = details.Genre ?? ""
-                    });
+                        long? universeId = await RobloxApi.ResolveUniverseIdAsync(placeId);
 
-                App.Library.AddOrUpdate(experience.ToLibraryEntry());
+                        if (universeId is null or <= 0)
+                        {
+                            failed++;
+                            continue;
+                        }
 
-                App.Logger.WriteLine(LOG_IDENT, $"Added '{details.Name}' ({universeId.Value}) to library");
+                        GameDetailResponse? details = await RobloxApi.GetGameDetailsAsync(universeId.Value);
 
-                DialogResult = true;
-                Close();
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteLine(LOG_IDENT, $"Failed to add experience: {ex.Message}");
-                App.Logger.WriteException(LOG_IDENT, ex);
-                ShowStatus("Something went wrong while adding the experience. Try again.", true);
+                        if (details is null || String.IsNullOrWhiteSpace(details.Name))
+                        {
+                            failed++;
+                            continue;
+                        }
+
+                        bool existed = App.Library.Contains(universeId.Value);
+
+                        var experience = new ExperienceViewModel(details);
+
+                        // Prefer the canonical place id returned by Roblox.
+                        if (experience.PlaceId <= 0)
+                        {
+                            experience = new ExperienceViewModel(new LibraryEntry
+                            {
+                                UniverseId = universeId.Value,
+                                PlaceId = placeId,
+                                Name = details.Name,
+                                CreatorName = details.Creator?.Name ?? "",
+                                Description = details.Description ?? "",
+                                Genre = details.Genre ?? ""
+                            });
+                        }
+
+                        App.Library.AddOrUpdate(experience.ToLibraryEntry());
+
+                        if (existed)
+                            updated++;
+                        else
+                            added++;
+
+                        App.Logger.WriteLine(LOG_IDENT, $"Added '{details.Name}' ({universeId.Value}) to library");
+                    }
+                    catch (Exception ex)
+                    {
+                        failed++;
+                        App.Logger.WriteLine(LOG_IDENT, $"Failed to add experience for place {placeId}: {ex.Message}");
+                        App.Logger.WriteException(LOG_IDENT, ex);
+                    }
+                }
             }
             finally
             {
                 SetBusy(false);
             }
+
+            if (added == 0 && updated == 0)
+            {
+                ShowStatus("Could not add any experiences. Check the links or IDs and your connection, then try again.", true);
+                return;
+            }
+
+            var parts = new List<string>();
+
+            if (added > 0)
+                parts.Add(added == 1 ? "1 added" : $"{added} added");
+
+            if (updated > 0)
+                parts.Add(updated == 1 ? "1 updated" : $"{updated} updated");
+
+            if (failed > 0)
+                parts.Add(failed == 1 ? "1 failed" : $"{failed} failed");
+
+            MainWindow.Current?.ShowToast("Library updated", String.Join(", ", parts) + ".");
+
+            DialogResult = true;
+            Close();
         }
 
         private void ShowStatus(string text, bool isError)

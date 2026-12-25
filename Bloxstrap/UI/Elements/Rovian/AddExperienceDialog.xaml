@@ -32,13 +32,19 @@
         <StackPanel Grid.Row="1" Margin="20,8,20,14">
             <TextBlock
                 Style="{StaticResource RovianMutedText}"
-                Text="Paste a Roblox link or enter a place ID. The experience is saved to your library." />
+                Text="Paste one or more Roblox links or place IDs. Separate several with a new line, comma or space. Experiences are saved to your library." />
             <ui:TextBox
                 x:Name="InputBox"
                 Margin="0,12,0,0"
-                AutomationProperties.Name="Experience link or ID"
+                MinHeight="84"
+                MaxHeight="140"
+                AcceptsReturn="True"
+                AutomationProperties.Name="Experience links or IDs"
                 Icon="Globe24"
-                PlaceholderText="https://www.roblox.com/games/… or place ID" />
+                PlaceholderText="https://www.roblox.com/games/… or place ID"
+                TextWrapping="Wrap"
+                VerticalContentAlignment="Top"
+                VerticalScrollBarVisibility="Auto" />
             <TextBlock
                 x:Name="StatusText"
                 Margin="0,10,0,0"

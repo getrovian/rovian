@@ -46,12 +46,14 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             {
                 FilterBox.Text = OptionalFeatures.LibraryFilterText;
                 FavoritesOnlyToggle.IsChecked = OptionalFeatures.LibraryFavoritesOnly;
+
+                if (!String.IsNullOrEmpty(OptionalFeatures.LibrarySort))
+                    _sort = NormalizeSort(OptionalFeatures.LibrarySort);
             }
 
             _ready = true;
 
             _settingsSort = NormalizeSort(App.Settings.Prop.LibrarySort);
-            _sort = _settingsSort;
             SelectSort(_sort);
 
             App.Library.Changed += OnLibraryChanged;
@@ -59,13 +61,14 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
         private static string NormalizeSort(string? sort)
         {
-            return sort is "added" or "played" or "name" ? sort : "added";
+            return sort is "added" or "played" or "plays" or "name" ? sort : "added";
         }
 
         private void SelectSort(string sort)
         {
             SortAdded.IsChecked = sort == "added";
             SortPlayed.IsChecked = sort == "played";
+            SortPlays.IsChecked = sort == "plays";
             SortName.IsChecked = sort == "name";
         }
 
@@ -77,6 +80,10 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             {
                 _settingsSort = settingsSort;
                 _sort = settingsSort;
+
+                if (OptionalFeatures.RememberLibraryFilters)
+                    OptionalFeatures.LibrarySort = _sort;
+
                 SelectSort(settingsSort);
                 ApplyFilter();
             }
@@ -146,6 +153,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             filtered = _sort switch
             {
                 "played" => filtered.OrderByDescending(x => x.LastPlayedAt ?? DateTime.MinValue),
+                "plays" => filtered.OrderByDescending(x => x.PlayCount).ThenByDescending(x => x.LastPlayedAt ?? DateTime.MinValue),
                 "name" => filtered.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase),
                 _ => filtered.OrderByDescending(x => x.AddedAt)
             };
@@ -213,6 +221,9 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             _sort = sort;
             ApplyFilter();
+
+            if (OptionalFeatures.RememberLibraryFilters)
+                OptionalFeatures.LibrarySort = _sort;
         }
 
         private void Refresh_Click(object sender, RoutedEventArgs e)

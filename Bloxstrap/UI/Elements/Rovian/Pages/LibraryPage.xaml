@@ -94,6 +94,13 @@
                     Checked="Sort_Checked"
                     Content="Recently played" />
                 <RadioButton
+                    x:Name="SortPlays"
+                    GroupName="LibrarySort"
+                    Style="{StaticResource RovianChipButton}"
+                    Tag="plays"
+                    Checked="Sort_Checked"
+                    Content="Most played" />
+                <RadioButton
                     x:Name="SortName"
                     GroupName="LibrarySort"
                     Style="{StaticResource RovianChipButton}"

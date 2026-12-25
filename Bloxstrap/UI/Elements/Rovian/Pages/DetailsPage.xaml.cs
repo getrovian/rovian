@@ -72,6 +72,28 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             _experience.OnViewDeactivated();
         }
 
+        private void CopyLink_Click(object sender, RoutedEventArgs e)
+        {
+            if (_experience.PlaceId <= 0)
+            {
+                MainWindow.Current?.ShowToast("No link available", "This experience has no place ID yet.");
+                return;
+            }
+
+            string url = $"https://www.roblox.com/games/{_experience.PlaceId}";
+
+            try
+            {
+                Clipboard.SetText(url);
+                MainWindow.Current?.ShowToast("Link copied", url);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to copy link: {ex.Message}");
+                MainWindow.Current?.ShowToast("Could not copy link");
+            }
+        }
+
         private void Back_Click(object sender, RoutedEventArgs e) => MainWindow.Current?.GoBack();
     }
 }
