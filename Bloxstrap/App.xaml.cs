@@ -173,6 +173,34 @@ namespace Bloxstrap
 
             HasNoPublishedReleases = false;
 
+            // Offline mode turns off launcher network requests, including update checks.
+            if (Services.OfflineMode.IsEnabled)
+            {
+                Logger.WriteLine(LOG_IDENT, "Offline mode is on, skipping update check");
+                return null;
+            }
+
+            // Ask the Rovian API first; fall back to the GitHub releases API if it is unavailable.
+            try
+            {
+                var apiRelease = await Http.GetJson<GithubRelease>(StaticContent.VersionApiURL);
+
+                if (apiRelease is not null
+                    && !String.IsNullOrWhiteSpace(apiRelease.TagName)
+                    && apiRelease.Assets is not null
+                    && apiRelease.Assets.Count > 0)
+                {
+                    Logger.WriteLine(LOG_IDENT, $"Latest version from {StaticContent.ApiBase}: {apiRelease.TagName}");
+                    return apiRelease;
+                }
+
+                Logger.WriteLine(LOG_IDENT, $"{StaticContent.ApiBase} returned no usable release data, falling back to GitHub");
+            }
+            catch (Exception ex)
+            {
+                Logger.WriteLine(LOG_IDENT, $"Could not reach {StaticContent.ApiBase}, falling back to GitHub: {ex.Message}");
+            }
+
             try
             {
                 var releaseInfo = await Http.GetJson<GithubRelease>($"https://api.github.com/repos/{ProjectRepository}/releases/latest");

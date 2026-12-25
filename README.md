@@ -14,6 +14,7 @@ Rovian is a third-party project. It is not affiliated with Roblox Corporation or
 - **Caching and Offline Mode** - downloaded thumbnails are kept on disk (10 GB default, 5 to 50 GB) and game details (name, visits, favorites, likes, dislikes, CCU, max players) are saved to `RovianCache.json` and refreshed in the background every minute. Offline Mode stops that background updater and all Roblox/GitHub requests, loading pages from `RovianCache.json` and the saved thumbnail files instead.
 - **Settings** - theme, startup, launch behavior, integrations and application preferences. A button opens the advanced settings (mods, fast flags, integrations, shortcuts).
 - **Launching** - Rovian starts Roblox through its own bootstrapper, so updates, fast flags, mods and Discord Rich Presence still work.
+- **Update checks** - Rovian asks `https://api.kovano.lat/version.json` whether a newer version exists, falls back to the GitHub releases API if the API is unreachable, and downloads updates from GitHub.
 
 ## Requirements
 

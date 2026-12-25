@@ -199,12 +199,19 @@ button. No discovery data is fabricated.
 - `App.SendStat` and `App.SendLog` are no-ops. Rovian does not upload usage data
   or logs.
 - The Corestrap newsfeed and hosted web service URLs are no longer used by the
-  launcher. Links point to the Rovian repository (`getrovian/rovian`); update
-  checks therefore find no release until that repository publishes releases.
+  launcher. Links point to the Rovian repository (`getrovian/rovian`).
 - The Rovian website lives in the `documentation/` folder and is served by
   GitHub Pages at `https://getrovian.github.io/rovian/`. The URL is set in
   `StaticContent.WebsiteBase` in `Bloxstrap/StaticContent.cs`; all help, privacy
   policy and download links read from it.
+- Launcher update checks request `https://api.kovano.lat/version.json` first
+  (`StaticContent.VersionApiURL`). If that API is unreachable or returns no
+  usable release data, `App.GetLatestRelease` falls back to the GitHub releases
+  API for `getrovian/rovian`. Update downloads are only accepted from trusted
+  GitHub hosts. The API site also serves `status.json` and `announcements.json`.
+  Its source is in the gitignored `api-website/` folder, deployed separately to
+  `https://api.kovano.lat`; that page links to and checks the main website.
+  Offline Mode skips the update check.
 
 ## Known limitations
 
