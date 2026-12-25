@@ -205,9 +205,9 @@ button. No discovery data is fabricated.
   `StaticContent.WebsiteBase` in `Bloxstrap/StaticContent.cs`; all help, privacy
   policy and download links read from it.
 - Launcher update checks request `https://api.kovano.lat/version.json` first
-  (`StaticContent.VersionApiURL`). If that API is unreachable or returns no
-  usable release data, `App.GetLatestRelease` falls back to the GitHub releases
-  API for `getrovian/rovian`. Update downloads are only accepted from trusted
+  (`StaticContent.VersionApiURL`) with an 8-second cap. If that API is unreachable,
+  times out or returns no usable release data, `App.GetLatestRelease` falls back to
+  the GitHub releases API for `getrovian/rovian`. Update downloads are only accepted from trusted
   GitHub hosts. The API site also serves `status.json` and `announcements.json`.
   Its source is in the gitignored `api-website/` folder, deployed separately to
   `https://api.kovano.lat`; that page links to and checks the main website.

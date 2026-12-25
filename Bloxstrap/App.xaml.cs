@@ -167,7 +167,10 @@ namespace Bloxstrap
 
         public static bool HasNoPublishedReleases { get; private set; }
 
-        public static async Task<GithubRelease?> GetLatestRelease()
+        public static Task<GithubRelease?> GetLatestRelease() =>
+            GetLatestRelease(StaticContent.VersionApiURL, TimeSpan.FromSeconds(8));
+
+        internal static async Task<GithubRelease?> GetLatestRelease(string apiUrl, TimeSpan apiTimeout)
         {
             const string LOG_IDENT = "App::GetLatestRelease";
 
@@ -181,24 +184,26 @@ namespace Bloxstrap
             }
 
             // Ask the Rovian API first; fall back to the GitHub releases API if it is unavailable.
+            // Keep this request short so a hanging api.kovano.lat does not stall the GitHub fallback.
             try
             {
-                var apiRelease = await Http.GetJson<GithubRelease>(StaticContent.VersionApiURL);
+                using var apiTimeoutToken = new CancellationTokenSource(apiTimeout);
+                var apiRelease = await Http.GetJson<GithubRelease>(apiUrl, apiTimeoutToken.Token);
 
                 if (apiRelease is not null
                     && !String.IsNullOrWhiteSpace(apiRelease.TagName)
                     && apiRelease.Assets is not null
                     && apiRelease.Assets.Count > 0)
                 {
-                    Logger.WriteLine(LOG_IDENT, $"Latest version from {StaticContent.ApiBase}: {apiRelease.TagName}");
+                    Logger.WriteLine(LOG_IDENT, $"Latest version from {apiUrl}: {apiRelease.TagName}");
                     return apiRelease;
                 }
 
-                Logger.WriteLine(LOG_IDENT, $"{StaticContent.ApiBase} returned no usable release data, falling back to GitHub");
+                Logger.WriteLine(LOG_IDENT, $"{apiUrl} returned no usable release data, falling back to GitHub");
             }
             catch (Exception ex)
             {
-                Logger.WriteLine(LOG_IDENT, $"Could not reach {StaticContent.ApiBase}, falling back to GitHub: {ex.Message}");
+                Logger.WriteLine(LOG_IDENT, $"Could not reach {apiUrl}, falling back to GitHub: {ex.Message}");
             }
 
             try
