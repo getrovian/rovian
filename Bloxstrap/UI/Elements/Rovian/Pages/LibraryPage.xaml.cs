@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 
 using Bloxstrap.Models.Persistable;
+using Bloxstrap.Services;
 using Bloxstrap.UI.Elements.Dialogs;
 using Bloxstrap.UI.ViewModels.Rovian;
 
@@ -39,6 +40,13 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 _scroller.ScrollChanged += ItemsScroller_ScrollChanged;
 
             _window = new ExperienceListWindow(_visibleItems, _scroller, index => new ExperienceViewModel(_filtered[index]));
+
+            // Optional feature: bring back the last filter before the page first loads.
+            if (OptionalFeatures.RememberLibraryFilters)
+            {
+                FilterBox.Text = OptionalFeatures.LibraryFilterText;
+                FavoritesOnlyToggle.IsChecked = OptionalFeatures.LibraryFavoritesOnly;
+            }
 
             _ready = true;
 
@@ -182,6 +190,9 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
 
             ApplyFilter();
+
+            if (OptionalFeatures.RememberLibraryFilters)
+                OptionalFeatures.LibraryFilterText = FilterBox.Text;
         }
 
         private void FavoritesOnly_Changed(object sender, RoutedEventArgs e)
@@ -190,6 +201,9 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 return;
 
             ApplyFilter();
+
+            if (OptionalFeatures.RememberLibraryFilters)
+                OptionalFeatures.LibraryFavoritesOnly = FavoritesOnlyToggle.IsChecked == true;
         }
 
         private void Sort_Checked(object sender, RoutedEventArgs e)

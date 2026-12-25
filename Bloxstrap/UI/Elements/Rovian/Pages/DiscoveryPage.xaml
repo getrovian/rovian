@@ -14,6 +14,18 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,4">
             <WrapPanel x:Name="CategoriesPanel" />
 
+            <WrapPanel
+                x:Name="RecentSearchesPanel"
+                Margin="0,2,0,2"
+                Visibility="Collapsed">
+                <TextBlock
+                    Margin="0,0,8,4"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                    Text="Recent" />
+            </WrapPanel>
+
             <TextBlock
                 x:Name="SortSubtitle"
                 Margin="0,0,0,4"

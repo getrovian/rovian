@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
+    xmlns:rov="clr-namespace:Bloxstrap.UI.Elements.Rovian"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
     <ScrollViewer
@@ -342,6 +343,8 @@
                 Header="Developer mode">
                 <ui:ToggleSwitch IsChecked="{Binding DeveloperMode, Mode=TwoWay}" />
             </controls:OptionControl>
+
+            <rov:OptionalFeaturesSection />
 
             <Border
                 Margin="0,16,0,0"

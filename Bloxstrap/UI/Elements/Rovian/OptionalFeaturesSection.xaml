@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="Bloxstrap.UI.Elements.Rovian.OptionalFeaturesSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Bloxstrap.UI.Elements.Controls"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <StackPanel>
+        <TextBlock
+            Margin="0,20,0,4"
+            Style="{StaticResource RovianSectionTitle}"
+            Text="Optional features" />
+        <TextBlock
+            Margin="0,0,0,4"
+            Style="{StaticResource RovianMutedText}"
+            Text="Extra features you can turn on or off. Changes apply right away and are stored in OptionalFeatures.json inside the Rovian install folder." />
+
+        <controls:OptionControl
+            Description="Keep the Library filter text and the Favorites only switch when you come back to the page."
+            Header="Remember library filters">
+            <ui:ToggleSwitch IsChecked="{Binding RememberLibraryFilters, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl
+            Description="Start an experience by double-clicking its card. The buttons on the card keep working as before."
+            Header="Double-click a card to play">
+            <ui:ToggleSwitch IsChecked="{Binding DoubleClickToPlay, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl
+            Description="Show your last searches as quick chips on the Discovery page. Click a chip to search for it again."
+            Header="Remember recent searches">
+            <ui:ToggleSwitch IsChecked="{Binding RememberRecentSearches, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <Border Margin="0,4,0,0" Padding="16,12" Style="{StaticResource RovianCard}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel
+                    Grid.Column="0"
+                    Margin="0,0,16,0"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        FontSize="14"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Text="Saved searches" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Remove the recent searches saved on this PC." />
+                </StackPanel>
+                <ui:Button
+                    Grid.Column="1"
+                    MinWidth="96"
+                    VerticalAlignment="Center"
+                    Click="ClearRecentSearches_Click"
+                    Content="Clear"
+                    Icon="Delete24" />
+            </Grid>
+        </Border>
+    </StackPanel>
+</UserControl>

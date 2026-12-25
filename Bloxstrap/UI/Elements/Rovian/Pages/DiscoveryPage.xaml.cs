@@ -11,6 +11,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
     {
         private const string LOG_IDENT = "DiscoveryPage";
 
+        private bool _buildingRecent;
+
         // Items are revealed in small batches as the user scrolls. The cards stay
         // in the list; the virtualizing panel unloads images of cards that scroll
         // off screen.
@@ -53,10 +55,14 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 _visibleItems,
                 _scroller,
                 index => new ExperienceViewModel(_searchMode ? _searchPool[index] : _sortPool[index]));
+
+            UpdateRecentSearchesPanel();
         }
 
         public async Task RefreshAsync()
         {
+            UpdateRecentSearchesPanel();
+
             if (!_sortsLoaded)
             {
                 await LoadSortsAsync();
@@ -161,6 +167,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             _selectedSortId = sortId;
 
             SearchHeader.Visibility = Visibility.Collapsed;
+            UpdateRecentSearchesPanel();
             UpdateSortSubtitle(sortId);
 
             _ = LoadSortContentAsync(sortId);
@@ -228,11 +235,14 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             _searchQuery = query;
             _nextPageToken = null;
 
+            OptionalFeatures.AddRecentSearch(query);
+
             CategoriesPanel.Visibility = Visibility.Collapsed;
             SortSubtitle.Visibility = Visibility.Collapsed;
             SearchHeader.Visibility = Visibility.Visible;
             SearchTitle.Text = $"Results for “{query}”";
             SearchSubtitle.Text = "Search results from Roblox";
+            UpdateRecentSearchesPanel();
 
             _ = RunSearchAsync(true);
         }
@@ -245,6 +255,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             SearchHeader.Visibility = Visibility.Collapsed;
             CategoriesPanel.Visibility = Visibility.Visible;
+            UpdateRecentSearchesPanel();
 
             if (_sorts.Count > 0)
             {
@@ -365,6 +376,58 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 : $"{shown} {noun} found";
         }
 
+        private void UpdateRecentSearchesPanel()
+        {
+            while (RecentSearchesPanel.Children.Count > 1)
+                RecentSearchesPanel.Children.RemoveAt(1);
+
+            if (_searchMode || !OptionalFeatures.RememberRecentSearches || OptionalFeatures.RecentSearches.Count == 0)
+            {
+                RecentSearchesPanel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            _buildingRecent = true;
+
+            try
+            {
+                var style = (Style)FindResource("RovianChipButton");
+
+                foreach (string query in OptionalFeatures.RecentSearches)
+                {
+                    var chip = new RadioButton
+                    {
+                        Content = query,
+                        Tag = query,
+                        GroupName = "RecentSearches",
+                        Style = style
+                    };
+
+                    chip.Checked += RecentSearch_Checked;
+                    RecentSearchesPanel.Children.Add(chip);
+                }
+            }
+            finally
+            {
+                _buildingRecent = false;
+            }
+
+            RecentSearchesPanel.Visibility = Visibility.Visible;
+        }
+
+        private void RecentSearch_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_buildingRecent || sender is not RadioButton chip || chip.Tag is not string query)
+                return;
+
+            if (Window.GetWindow(this) is MainWindow window && window.FindName("SearchBox") is TextBox searchBox)
+            {
+                searchBox.Text = query;
+            }
+
+            Search(query);
+        }
+
         private void ClearSearch_Click(object sender, RoutedEventArgs e)
         {
             ClearSearch();
@@ -482,6 +545,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             CategoriesPanel.Visibility = _searchMode ? Visibility.Collapsed : Visibility.Visible;
             SortSubtitle.Visibility = !_searchMode && !String.IsNullOrEmpty(SortSubtitle.Text) ? Visibility.Visible : Visibility.Collapsed;
+            UpdateRecentSearchesPanel();
         }
 
         private void ShowEmpty(string message)
@@ -493,6 +557,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             EmptyText.Text = message;
             EmptyPanel.Visibility = Visibility.Visible;
+            UpdateRecentSearchesPanel();
         }
 
         private void ShowItems()

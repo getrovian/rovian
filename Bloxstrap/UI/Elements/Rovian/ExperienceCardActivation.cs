@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Input;
 
+using Bloxstrap.Services;
 using Bloxstrap.UI.ViewModels.Rovian;
 
 namespace Bloxstrap.UI.Elements.Rovian
@@ -44,6 +46,7 @@ namespace Bloxstrap.UI.Elements.Rovian
                 element.Loaded += OnLoaded;
                 element.Unloaded += OnUnloaded;
                 element.DataContextChanged += OnDataContextChanged;
+                element.MouseLeftButtonDown += OnMouseLeftButtonDown;
 
                 if (element.IsLoaded)
                     Attach(element, state);
@@ -55,6 +58,20 @@ namespace Bloxstrap.UI.Elements.Rovian
                 element.Loaded -= OnLoaded;
                 element.Unloaded -= OnUnloaded;
                 element.DataContextChanged -= OnDataContextChanged;
+                element.MouseLeftButtonDown -= OnMouseLeftButtonDown;
+            }
+        }
+
+        /// <summary>Starts the experience when the optional double-click to play feature is on.</summary>
+        private static void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount != 2 || !OptionalFeatures.DoubleClickToPlay)
+                return;
+
+            if (sender is FrameworkElement element && element.DataContext is ExperienceViewModel viewModel && viewModel.PlayCommand.CanExecute(null))
+            {
+                viewModel.PlayCommand.Execute(null);
+                e.Handled = true;
             }
         }
 
