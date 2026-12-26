@@ -182,6 +182,32 @@ namespace Bloxstrap.Services
             return true;
         }
 
+        /// <summary>Sets the private notes of a library entry. Notes are trimmed and limited to 500 characters.</summary>
+        public bool SetNotes(long universeId, string? notes)
+        {
+            EnsureLoaded();
+
+            LibraryEntry? entry = Find(universeId);
+            if (entry is null)
+                return false;
+
+            string cleaned = (notes ?? "").Trim();
+
+            if (cleaned.Length > 500)
+                cleaned = cleaned[..500];
+
+            entry.Notes ??= "";
+
+            if (entry.Notes == cleaned)
+                return false;
+
+            entry.Notes = cleaned;
+            Save();
+            RaiseChanged();
+
+            return true;
+        }
+
         /// <summary>
         /// Records a play. If the experience is not yet in the library, it is added.
         /// </summary>

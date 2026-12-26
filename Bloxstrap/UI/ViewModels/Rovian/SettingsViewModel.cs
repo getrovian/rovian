@@ -624,6 +624,20 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             }
         }
 
+        public bool ShowHomeMostPlayed
+        {
+            get => App.Settings.Prop.ShowHomeMostPlayed;
+            set
+            {
+                if (App.Settings.Prop.ShowHomeMostPlayed == value)
+                    return;
+
+                App.Settings.Prop.ShowHomeMostPlayed = value;
+                OnPropertyChanged(String.Empty);
+                QueueSave();
+            }
+        }
+
         public bool ShowHomeAdded
         {
             get => App.Settings.Prop.ShowHomeAdded;

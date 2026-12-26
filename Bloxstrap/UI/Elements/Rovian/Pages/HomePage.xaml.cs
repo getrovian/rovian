@@ -80,6 +80,14 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                     .Select(x => new ExperienceViewModel(x))
                     .ToList();
 
+                var mostPlayed = entries
+                    .Where(x => x.PlayCount > 0)
+                    .OrderByDescending(x => x.PlayCount)
+                    .ThenByDescending(x => x.LastPlayedAt ?? x.AddedAt)
+                    .Take(rowCount)
+                    .Select(x => new ExperienceViewModel(x))
+                    .ToList();
+
                 var added = entries
                     .OrderByDescending(x => x.AddedAt)
                     .Take(rowCount)
@@ -88,10 +96,12 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
                 RecentList.ItemsSource = recent;
                 FavoritesList.ItemsSource = favorites;
+                MostPlayedList.ItemsSource = mostPlayed;
                 AddedList.ItemsSource = added;
 
                 RecentSection.Visibility = App.Settings.Prop.ShowHomeRecent ? Visibility.Visible : Visibility.Collapsed;
                 FavoritesSection.Visibility = App.Settings.Prop.ShowHomeFavorites && favorites.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                MostPlayedSection.Visibility = App.Settings.Prop.ShowHomeMostPlayed && mostPlayed.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
                 AddedSection.Visibility = App.Settings.Prop.ShowHomeAdded && added.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
                 RecentHint.Visibility = recent.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

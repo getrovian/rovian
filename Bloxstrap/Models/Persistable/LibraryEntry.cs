@@ -38,6 +38,8 @@ namespace Bloxstrap.Models.Persistable
 
         public List<string> Tags { get; set; } = new();
 
+        public string Notes { get; set; } = "";
+
         public void CopyMetadataFrom(LibraryEntry other)
         {
             if (!String.IsNullOrWhiteSpace(other.Name))
@@ -72,6 +74,9 @@ namespace Bloxstrap.Models.Persistable
 
             if (other.Tags is not null && other.Tags.Count > 0)
                 Tags = other.Tags.ToList();
+
+            if (!String.IsNullOrWhiteSpace(other.Notes))
+                Notes = other.Notes;
         }
     }
 }

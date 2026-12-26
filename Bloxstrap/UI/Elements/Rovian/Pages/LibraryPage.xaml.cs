@@ -183,7 +183,8 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                     || x.CreatorName.Contains(query, StringComparison.OrdinalIgnoreCase)
                     || x.PlaceId.ToString().Contains(query, StringComparison.Ordinal)
                     || x.UniverseId.ToString().Contains(query, StringComparison.Ordinal)
-                    || (x.Tags is not null && x.Tags.Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase))));
+                    || (x.Tags is not null && x.Tags.Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase)))
+                    || (!String.IsNullOrEmpty(x.Notes) && x.Notes.Contains(query, StringComparison.OrdinalIgnoreCase)));
             }
 
             if (!String.IsNullOrEmpty(tagQuery))
@@ -323,6 +324,18 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         {
             Reload();
             MainWindow.Current?.ShowToast("Library refreshed", "Saved experiences are up to date.");
+        }
+
+        private void Surprise_Click(object sender, RoutedEventArgs e)
+        {
+            if (_filtered.Count == 0)
+            {
+                MainWindow.Current?.ShowToast("Nothing to pick", "Add experiences or clear a filter first.");
+                return;
+            }
+
+            LibraryEntry entry = _filtered[Random.Shared.Next(_filtered.Count)];
+            MainWindow.Current?.OpenDetails(new ExperienceViewModel(entry));
         }
 
         private void AddExperience_Click(object sender, RoutedEventArgs e)

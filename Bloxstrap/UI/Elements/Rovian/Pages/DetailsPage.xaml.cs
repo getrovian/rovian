@@ -30,6 +30,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
         private async void DetailsPage_Loaded(object sender, RoutedEventArgs e)
         {
             LoadTags();
+            LoadNotes();
 
             if (!_viewActive)
             {
@@ -119,6 +120,40 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
                 App.Logger.WriteLine(LOG_IDENT, $"Failed to save tags: {ex.Message}");
                 App.Logger.WriteException(LOG_IDENT, ex);
                 MainWindow.Current?.ShowToast("Could not save tags");
+            }
+        }
+
+        private void LoadNotes()
+        {
+            var entry = App.Library.Find(_experience.UniverseId);
+            _experience.SetNotes(entry?.Notes ?? _experience.Notes);
+            NotesBox.Text = _experience.Notes;
+        }
+
+        private void SaveNotes_Click(object sender, RoutedEventArgs e)
+        {
+            if (!App.Library.Contains(_experience.UniverseId))
+            {
+                MainWindow.Current?.ShowToast("Not in library", "Add this experience to your library first.");
+                return;
+            }
+
+            try
+            {
+                bool limited = (NotesBox.Text ?? "").Trim().Length > 500;
+                App.Library.SetNotes(_experience.UniverseId, NotesBox.Text);
+
+                var entry = App.Library.Find(_experience.UniverseId);
+                _experience.SetNotes(entry?.Notes ?? "");
+                NotesBox.Text = _experience.Notes;
+
+                MainWindow.Current?.ShowToast("Notes saved", limited ? "Notes are limited to 500 characters." : "");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Failed to save notes: {ex.Message}");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                MainWindow.Current?.ShowToast("Could not save notes");
             }
         }
 

@@ -38,6 +38,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
         public string Description { get; private set; } = "";
         public string Genre { get; private set; } = "";
         public List<string> Tags { get; private set; } = new();
+        public string Notes { get; private set; } = "";
         public long PlayerCount { get; private set; }
         public long Visits { get; private set; }
         public int MaxPlayers { get; private set; }
@@ -74,6 +75,7 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             LastPlayedAt = entry.LastPlayedAt;
             PlayCount = entry.PlayCount;
             Tags = entry.Tags is null ? new List<string>() : entry.Tags.ToList();
+            Notes = entry.Notes ?? "";
 
             FillFromCache(preferCache: true);
 
@@ -281,6 +283,9 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             }
         }
 
+        public string PlayCountText => PlayCount > 0 ? PlayCount.ToString(CultureInfo.InvariantCulture) : "—";
+        public string PlayHistoryText => HasLastPlayed ? LastPlayedText : "—";
+
         public string FavoriteButtonText => IsFavorite ? "Remove favorite" : "Add to favorites";
         public string LibraryButtonText => IsInLibrary ? "Remove from library" : "Add to library";
         public string DescriptionText => String.IsNullOrWhiteSpace(Description) ? "No description was provided for this experience." : Description;
@@ -317,13 +322,20 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             DownVotes = DownVotes,
             LastPlayedAt = LastPlayedAt,
             PlayCount = PlayCount,
-            Tags = Tags.ToList()
+            Tags = Tags.ToList(),
+            Notes = Notes
         };
 
         public void SetTags(IEnumerable<string>? tags)
         {
             Tags = (tags ?? Enumerable.Empty<string>()).ToList();
             OnPropertyChanged(nameof(Tags));
+        }
+
+        public void SetNotes(string? notes)
+        {
+            Notes = notes ?? "";
+            OnPropertyChanged(nameof(Notes));
         }
 
         public void ApplyDetails(GameDetailResponse details)
@@ -675,6 +687,8 @@ namespace Bloxstrap.UI.ViewModels.Rovian
             RaiseLibraryState();
             OnPropertyChanged(nameof(LastPlayedText));
             OnPropertyChanged(nameof(HasLastPlayed));
+            OnPropertyChanged(nameof(PlayCountText));
+            OnPropertyChanged(nameof(PlayHistoryText));
 
             MainWindow.Current?.ShowToast($"Launching {Name}", App.Settings.Prop.ShowLaunchProgress ? "Roblox is starting." : "");
         }

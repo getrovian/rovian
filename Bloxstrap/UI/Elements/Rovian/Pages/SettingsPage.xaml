@@ -123,6 +123,12 @@
             </controls:OptionControl>
 
             <controls:OptionControl
+                Description="Show the Most played row on the Home page."
+                Header="Show most played on Home">
+                <ui:ToggleSwitch IsChecked="{Binding ShowHomeMostPlayed, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
                 Description="Show the Recently added row on the Home page."
                 Header="Show recently added on Home">
                 <ui:ToggleSwitch IsChecked="{Binding ShowHomeAdded, Mode=TwoWay}" />
@@ -168,6 +174,13 @@
                             Tag="played"
                             Checked="LibrarySort_Checked"
                             Content="Recently played" />
+                        <RadioButton
+                            x:Name="LibrarySortPlays"
+                            GroupName="RovianLibrarySort"
+                            Style="{StaticResource RovianChipButton}"
+                            Tag="plays"
+                            Checked="LibrarySort_Checked"
+                            Content="Most played" />
                         <RadioButton
                             x:Name="LibrarySortName"
                             GroupName="RovianLibrarySort"

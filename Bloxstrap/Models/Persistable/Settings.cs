@@ -45,6 +45,7 @@ namespace Bloxstrap.Models.Persistable
         public bool ShowHomeDiscovery { get; set; } = true;
         public bool ShowHomeRecent { get; set; } = true;
         public bool ShowHomeFavorites { get; set; } = true;
+        public bool ShowHomeMostPlayed { get; set; } = true;
         public bool ShowHomeAdded { get; set; } = true;
         public bool ConfirmRemoveFromLibrary { get; set; } = false;
         public bool DisableAnimations { get; set; } = false;

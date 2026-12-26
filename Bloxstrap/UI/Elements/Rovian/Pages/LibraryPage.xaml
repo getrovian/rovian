@@ -51,6 +51,12 @@
                 Margin="16,0,0,0"
                 Orientation="Horizontal">
                 <ui:Button
+                    AutomationProperties.Name="Surprise me"
+                    Click="Surprise_Click"
+                    Icon="ArrowShuffle24"
+                    ToolTip="Open a random experience from the current list" />
+                <ui:Button
+                    Margin="8,0,0,0"
                     AutomationProperties.Name="Refresh library"
                     Click="Refresh_Click"
                     Icon="ArrowClockwise24"

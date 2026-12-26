@@ -213,6 +213,30 @@
                                 Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                                 Text="{Binding FavoritedText}" />
                         </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Your plays" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding PlayCountText}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="0,0,16,8">
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                Text="Last played" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding PlayHistoryText}" />
+                        </StackPanel>
                     </WrapPanel>
 
                     <Border
@@ -288,6 +312,35 @@
                             Content="Save tags"
                             Icon="Tag24" />
                     </Grid>
+                </StackPanel>
+            </Border>
+
+            <!--  Library notes  -->
+            <Border
+                Margin="0,16,0,0"
+                Padding="20,16"
+                Style="{StaticResource RovianCard}"
+                Visibility="{Binding IsInLibrary, Converter={StaticResource RovianBoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Notes" />
+                    <TextBlock
+                        Margin="0,6,0,0"
+                        Style="{StaticResource RovianMutedText}"
+                        Text="Keep private notes about this experience. Up to 500 characters. Notes stay on this PC and are included in library backups." />
+                    <ui:TextBox
+                        x:Name="NotesBox"
+                        Height="84"
+                        Margin="0,10,0,0"
+                        AcceptsReturn="True"
+                        AutomationProperties.Name="Library notes"
+                        PlaceholderText="Write a note about this experience…"
+                        TextWrapping="Wrap" />
+                    <ui:Button
+                        Margin="0,10,0,0"
+                        HorizontalAlignment="Right"
+                        Click="SaveNotes_Click"
+                        Content="Save notes"
+                        Icon="Note24" />
                 </StackPanel>
             </Border>
 

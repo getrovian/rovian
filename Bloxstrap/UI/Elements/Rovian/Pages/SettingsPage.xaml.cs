@@ -85,8 +85,9 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
 
             string sort = App.Settings.Prop.LibrarySort;
 
-            LibrarySortAdded.IsChecked = sort == "added" || (sort != "played" && sort != "name" && sort != "rating");
+            LibrarySortAdded.IsChecked = sort == "added" || (sort != "played" && sort != "plays" && sort != "name" && sort != "rating");
             LibrarySortPlayed.IsChecked = sort == "played";
+            LibrarySortPlays.IsChecked = sort == "plays";
             LibrarySortName.IsChecked = sort == "name";
             LibrarySortRating.IsChecked = sort == "rating";
 
@@ -98,7 +99,7 @@ namespace Bloxstrap.UI.Elements.Rovian.Pages
             if (!_ready || sender is not RadioButton button || button.Tag is not string sort)
                 return;
 
-            if (sort is not ("added" or "played" or "name" or "rating"))
+            if (sort is not ("added" or "played" or "plays" or "name" or "rating"))
                 return;
 
             App.Settings.Prop.LibrarySort = sort;

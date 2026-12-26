@@ -79,6 +79,21 @@
                     </ScrollViewer>
                 </StackPanel>
 
+                <!--  Most played  -->
+                <StackPanel x:Name="MostPlayedSection" Margin="0,14,0,0">
+                    <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Most played" />
+                    <ScrollViewer
+                        Margin="0,10,0,0"
+                        HorizontalScrollBarVisibility="Hidden"
+                        PreviewMouseWheel="HorizontalScroller_PreviewMouseWheel"
+                        VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl
+                            x:Name="MostPlayedList"
+                            ItemTemplate="{StaticResource RovianExperienceCardTemplate}"
+                            ItemsPanel="{StaticResource RovianHorizontalCardsPanel}" />
+                    </ScrollViewer>
+                </StackPanel>
+
                 <!--  Recently added  -->
                 <StackPanel x:Name="AddedSection" Margin="0,14,0,0">
                     <TextBlock Style="{StaticResource RovianSectionTitle}" Text="Recently added" />
